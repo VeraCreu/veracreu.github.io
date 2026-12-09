@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vera Creu</title>
+<meta name="theme-color" content="#4b1e52">
+<meta name="description" content="Partituras, agenda y asistencia de la banda de cornetas y tambores de la Vera Creu de Oliva">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vera Creu">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<link rel="icon" href="escudo-128.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Plan: cofradía de Semana Santa — morado nazareno + latón dorado; Cinzel solo en rótulos, Atkinson Hyperlegible para leer bien en la calle. App de una columna (máx. 560px) con barra inferior. */
+:root{--bg:#f4f0f3;--surface:#fff;--ink:#22172a;--muted:#6b5e70;--line:#e3d9e2;--brand:#4b1e52;--accent:#6d3277;--oro:#b5852a;--paper:#fbf8f1;--ok:#2e7a4e;--ko:#b03a3a;--warn:#a8701a;--display:'Cinzel',Georgia,serif;--body:'Atkinson Hyperlegible',system-ui,-apple-system,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141017;--surface:#1f1923;--ink:#f0e9f1;--muted:#a698aa;--line:#342b39;--brand:#5a2862;--accent:#d2a6da;--oro:#d6aa52;--paper:#f3eee3;--ok:#5cbf86;--ko:#e58585;--warn:#e0a84a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141017;--surface:#1f1923;--ink:#f0e9f1;--muted:#a698aa;--line:#342b39;--brand:#5a2862;--accent:#d2a6da;--oro:#d6aa52;--paper:#f3eee3;--ok:#5cbf86;--ko:#e58585;--warn:#e0a84a;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+h1,h2,h3{text-wrap:balance;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;background:var(--bg)}
+.top{background:var(--brand);color:#f6ecd8;padding:calc(env(safe-area-inset-top) + 14px) 18px 14px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5}
+.top .crest{width:40px;height:auto;flex:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.top .brandname{font-family:var(--display);font-weight:700;letter-spacing:.14em;font-size:19px;line-height:1.1;color:#e9c77d}
+.top .sub{font-size:12px;opacity:.8;letter-spacing:.04em}
+.top .who{margin-left:auto;text-align:right;font-size:12px;line-height:1.25;opacity:.92}
+.top .who b{display:block;font-size:14px}
+.demo-flag{background:#e9c77d;color:#3a1640;font-size:11px;font-weight:700;letter-spacing:.06em;padding:2px 7px;border-radius:4px;text-transform:uppercase}
+main{flex:1;padding:16px 16px calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+</style>
+<div class="app" id="app">
+  <header class="top">
+    <img class="crest" src="escudo-128.png" alt="Escudo de la Vera Creu" width="40" height="43">
+    <div>
+      <div class="brandname">VERA CREU</div>
+      <div class="sub">Cornetas y tambores · Oliva</div>
+    </div>
+    <div class="who" id="who"></div>
+  </header>
+
+<style>
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.card h3{font-size:20px;line-height:1.2}
+.eyebrow{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.big{font-family:var(--display);font-weight:700;font-size:26px;color:var(--accent);line-height:1.1}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.spread{justify-content:space-between}
+.muted{color:var(--muted)}.small{font-size:14px}.tiny{font-size:12px}
+.btn{border:0;border-radius:11px;padding:12px 16px;font-weight:700;background:var(--brand);color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.gold{background:var(--oro);color:#2a1030}
+.btn.ok{background:var(--ok);color:#fff}.btn.ko{background:var(--ko);color:#fff}
+.btn.sel-off{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.block{width:100%}.btn.sm{min-height:36px;padding:7px 12px;font-size:14px;border-radius:9px}
+.btn:disabled{opacity:.45;cursor:default}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:color-mix(in srgb,var(--accent) 13%,transparent);color:var(--accent);white-space:nowrap}
+.chip.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.chip.ko{background:color-mix(in srgb,var(--ko) 14%,transparent);color:var(--ko)}
+.chip.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.chip.ej{background:transparent;border:1px dashed var(--muted);color:var(--muted);font-weight:400}
+.list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;width:100%}
+.item:first-child{border-top:0}
+.item .grow{flex:1;min-width:0}
+.item .t{font-weight:700;overflow-wrap:anywhere}
+.item .s{font-size:13px;color:var(--muted)}
+.item .chev{color:var(--muted);font-size:20px}
+.date{flex:none;width:48px;text-align:center;border-radius:10px;background:color-mix(in srgb,var(--brand) 9%,var(--surface));padding:5px 0;line-height:1.05}
+.date b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.date span{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.meter{height:9px;border-radius:9px;background:color-mix(in srgb,var(--muted) 18%,transparent);overflow:hidden;display:flex}
+.meter i{display:block;height:100%;background:var(--ok)}
+.meter i.no{background:var(--ko)}
+.num{font-variant-numeric:tabular-nums}
+.sec-title{display:flex;align-items:center;gap:10px;margin-top:4px}
+.sec-title h1{font-family:var(--display);font-size:22px;letter-spacing:.04em;color:var(--accent)}
+.back{border:0;background:transparent;font-size:15px;color:var(--accent);font-weight:700;padding:6px 0;display:inline-flex;gap:6px;align-items:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:color-mix(in srgb,var(--muted) 14%,transparent);border-radius:11px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:8px;padding:9px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--oro);padding:4px 0 4px 10px}
+.empty{padding:22px;text-align:center;color:var(--muted)}
+</style>
+
+<style>
+.hero{position:relative;overflow:hidden;isolation:isolate;border-radius:22px;color:#f6ecd8;padding:22px 20px 20px;display:flex;flex-direction:column;gap:12px;
+  background:radial-gradient(130% 90% at 100% 0%,#8a3f95 0%,transparent 55%),radial-gradient(90% 70% at 0% 100%,#5b1f3a 0%,transparent 60%),linear-gradient(165deg,#3b1342,#1e0624);box-shadow:0 14px 34px -18px rgba(40,6,48,.75)}
+.hero .staff{position:absolute;inset:auto -8px 18px -8px;height:92px;z-index:-1;opacity:.5}
+.hero .staff line.l{stroke:#e9c77d;stroke-width:1.2;stroke-dasharray:420;stroke-dashoffset:420;animation:draw 1.4s ease-out forwards}
+.hero .staff .head{animation:sweep 6s linear 1.2s infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes sweep{from{transform:translateX(-30px)}to{transform:translateX(420px)}}
+.hero .crestbig{width:150px;height:auto;align-self:center;filter:drop-shadow(0 6px 18px rgba(240,207,134,.35));animation:crest .8s ease-out both}
+@keyframes crest{from{opacity:.001;transform:scale(.92)}to{opacity:1;transform:none}}
+.hero .mark{position:absolute;right:-56px;top:64px;width:170px;opacity:.09;z-index:-1;pointer-events:none}
+.hero .kicker{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#dcbde2;font-weight:700}
+.hero .title{font-family:var(--display);font-weight:700;font-size:40px;letter-spacing:.12em;line-height:1;color:#f0cf86;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.hero .hi{font-family:var(--display);font-weight:700;font-size:32px;line-height:1.05;color:#fff}
+.hero p{margin:0;color:#eadcf0;max-width:34ch}
+.hero .btn.gold{background:linear-gradient(180deg,#f0cf86,#c9962f);color:#2a1030;font-size:17px;min-height:54px;box-shadow:0 6px 16px -8px rgba(240,207,134,.9)}
+.vchip{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.12);border:1px solid rgba(240,207,134,.35);color:#f6ecd8;border-radius:999px;padding:5px 11px 5px 6px;font-size:13px;font-weight:700}
+.vchip svg{width:20px;height:20px;padding:2px;border-radius:50%;background:#f0cf86;color:#3b1342}
+.pill{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.22);border-radius:14px;padding:10px 12px;font-size:14px}
+.pill b.n{font-family:var(--display);font-size:26px;color:#f0cf86;line-height:1}
+.role{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;background:var(--surface);border:1px solid var(--line);text-align:left;width:100%;transition:transform .15s}
+.role:active{transform:scale(.985)}
+.role .ico{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--brand) 12%,var(--surface));color:var(--accent)}
+.role .ico svg{width:30px;height:30px}
+.role.main{background:linear-gradient(135deg,color-mix(in srgb,var(--oro) 22%,var(--surface)),var(--surface) 60%);border-color:color-mix(in srgb,var(--oro) 45%,var(--line))}
+.role.main .ico{background:var(--oro);color:#2a1030}
+.role .t{font-weight:700;font-size:17px}.role .s{font-size:13.5px;color:var(--muted)}
+.ens{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.bigdate{width:66px;border-radius:16px;overflow:hidden;text-align:center;background:var(--surface);border:1px solid var(--line);line-height:1.05;flex:none}
+.bigdate span{display:block;background:var(--brand);color:#f0cf86;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:4px 0}
+.bigdate b{display:block;font-size:30px;padding:4px 0 0;font-variant-numeric:tabular-nums}
+.bigdate i{display:block;font-style:normal;font-size:11px;color:var(--muted);text-transform:uppercase;padding-bottom:6px}
+.ring{position:relative;display:grid;place-items:center;flex:none}
+.ring b{position:absolute;font-size:15px;font-variant-numeric:tabular-nums}
+.ring small{position:absolute;top:58%;font-size:9px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.when{display:inline-block;font-size:12px;font-weight:700;color:var(--oro);letter-spacing:.04em;text-transform:uppercase}
+.salida{position:relative;overflow:hidden;border-radius:20px;padding:18px;color:#f6ecd8;background:linear-gradient(150deg,#2c0d33,#4b1e52 70%,#6d3277);display:flex;flex-direction:column;gap:12px}
+.salida h3{font-family:var(--display);font-size:22px;color:#fff;letter-spacing:.02em}
+.salida .meta{font-size:13.5px;color:#e5d3ea}
+.reps{display:flex;flex-direction:column;gap:6px;counter-reset:r}
+.reps span{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;font-size:14.5px}
+.reps span::before{counter-increment:r;content:counter(r);width:22px;height:22px;border-radius:50%;background:#f0cf86;color:#2a1030;font-weight:700;font-size:12px;display:grid;place-items:center;flex:none}
+.reps span.off{opacity:.55}.reps span.off::after{content:"sin tu voz";margin-left:auto;font-size:11px;color:#f3b0b0}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:12px 10px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-width:0}
+.tile svg.i{width:24px;height:24px;color:var(--accent)}
+.tile b{font-size:22px;font-variant-numeric:tabular-nums;line-height:1}
+.tile span{font-size:12px;color:var(--muted);line-height:1.2}
+.ss{display:flex;align-items:center;gap:14px;border-radius:18px;padding:14px 16px;border:1px dashed color-mix(in srgb,var(--oro) 60%,transparent);background:color-mix(in srgb,var(--oro) 9%,var(--surface))}
+.ss .n{font-family:var(--display);font-weight:700;font-size:34px;color:var(--oro);line-height:1;font-variant-numeric:tabular-nums}
+.alert{display:flex;align-items:center;gap:12px;border-radius:16px;padding:13px 14px;background:color-mix(in srgb,var(--warn) 13%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);text-align:left;width:100%}
+.alert .dot{width:34px;height:34px;border-radius:50%;background:var(--warn);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.err{color:var(--ko);font-weight:700;margin:0}.anon .top{display:none}.anon main{padding-top:calc(16px + env(safe-area-inset-top))}
+.fade-in>*{animation:rise .45s ease-out both}.fade-in>*:nth-child(2){animation-delay:.05s}.fade-in>*:nth-child(3){animation-delay:.1s}.fade-in>*:nth-child(4){animation-delay:.15s}.fade-in>*:nth-child(5){animation-delay:.2s}.fade-in>*:nth-child(6){animation-delay:.25s}
+@keyframes rise{from{opacity:.001;transform:translateY(8px)}to{opacity:1;transform:none}}
+</style>
+  <main id="main">
+    <div class="card"><h2>Cargando</h2><p class="muted">Preparando la app…</p></div>
+  </main>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.nav .in{max-width:560px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
+.nav button{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:11.5px;font-weight:700;color:var(--muted);border-radius:10px;position:relative}
+.nav button svg{width:24px;height:24px}
+.nav button[aria-current="page"]{color:var(--accent)}
+.nav button[aria-current="page"]::before{content:"";position:absolute;top:-7px;left:30%;right:30%;height:3px;border-radius:3px;background:var(--oro)}
+.nav .badge{position:absolute;top:2px;right:calc(50% - 22px);background:var(--ko);color:#fff;font-size:10px;min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+</style>
+  <nav class="nav" id="nav" hidden><div class="in" id="navIn"></div></nav>
+</div>
+
+<style>
+.sheet-bg{position:fixed;inset:0;background:rgba(20,8,24,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);width:100%;max-width:560px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px}
+.sheet{position:relative}.sheet h3{font-family:var(--display);color:var(--accent);font-size:20px;padding-right:48px}.sheet-x{position:absolute;top:14px;right:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+.field label{font-size:13px;font-weight:700;color:var(--muted)}
+.field input,.field select{border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;background:var(--surface);min-height:46px;width:100%}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:700;z-index:40;max-width:90%;text-align:center}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 0}
+.switch input{width:46px;height:26px;accent-color:var(--brand)}
+</style>
+<div id="sheetRoot"></div>
+<div id="toastRoot"></div>
+
+<style>
+.viewer{position:fixed;inset:0;z-index:30;background:#2a2230;display:flex;flex-direction:column;color:#f4ecf6}
+.viewer[hidden]{display:none}
+.vw-top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;background:#2f1434}
+.vw-top button{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:9px;min-width:42px;height:40px;font-weight:700}
+.vw-title{flex:1;min-width:0;line-height:1.2}
+.vw-title b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vw-title span{font-size:12.5px;color:#e9c77d}
+.vw-scroll{flex:1;overflow:auto;position:relative;background:#3a3040;-webkit-overflow-scrolling:touch}
+.vw-paper{background:var(--paper);color:#111;margin:0 auto;max-width:1100px;min-height:100%}
+.vw-paper.scan{background:transparent;padding:30vh 0 70vh}
+.vw-paper.scan img,.vw-paper.scan canvas{display:block;width:100%;height:auto;margin:0 0 8px;background:#fff}
+.vw-paper .osmd{padding:6px 2px 50vh}
+.vw-guide{position:sticky;top:30%;height:0;z-index:2;pointer-events:none}
+.vw-guide::before{content:"";position:absolute;left:0;right:0;top:0;border-top:3px solid rgba(214,170,82,.9);box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.vw-guide::after{content:"▶";position:absolute;left:4px;top:-13px;color:#d6aa52;font-size:16px}
+.vw-msg{padding:40px 24px;text-align:center;color:#333}
+.vw-status{display:flex;align-items:center;gap:12px;padding:7px 14px;background:#2f1434;font-size:13px}
+.vw-status .vw-prog{flex:1;height:5px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden}
+.vw-status .vw-prog i{display:block;height:100%;width:0;background:#d6aa52}
+.vw-ctrl{display:grid;grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr) 44px;align-items:center;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom));background:#2f1434}
+.vw-ctrl button{border:0;border-radius:11px;background:rgba(255,255,255,.1);color:#fff;height:46px;font-weight:700}
+.vw-ctrl .play{width:68px;height:58px;border-radius:16px;background:#d6aa52;color:#2a1030;font-size:24px}
+.vw-tempo{display:flex;align-items:center;gap:4px;justify-content:center}
+.vw-tempo button{width:34px}
+.vw-tempo .bpm{min-width:44px;text-align:center;line-height:1.05;font-variant-numeric:tabular-nums}
+.vw-tempo .bpm b{font-size:18px;display:block}.vw-tempo .bpm span{font-size:10px;opacity:.75;letter-spacing:.06em}
+.vw-opts{display:flex;gap:6px;flex:none}
+.vw-opts button{border:0;border-radius:8px;background:rgba(255,255,255,.1);color:#fff;height:30px;padding:0 9px;font-size:12.5px;font-weight:700}
+.vw-opts button[aria-pressed="true"]{background:#e9c77d;color:#2a1030}
+.countin{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:120px;color:#d6aa52;background:rgba(30,10,34,.35);pointer-events:none;z-index:4}
+</style>
+<div class="viewer" id="viewer" hidden aria-label="Visor de partitura">
+  <div class="vw-top">
+    <button data-a="vClose" aria-label="Cerrar visor">←</button>
+    <div class="vw-title"><b id="vwTitle">Partitura</b><span id="vwSub"></span></div>
+    <button data-a="vZoom" data-d="-1" aria-label="Partitura más pequeña">A−</button>
+    <button data-a="vZoom" data-d="1" aria-label="Partitura más grande">A+</button>
+  </div>
+  <div class="vw-scroll" id="vwScroll">
+    <div class="vw-guide" id="vwGuide" hidden></div>
+    <div class="vw-paper" id="vwPaper"></div>
+  </div>
+  <div class="vw-status"><span id="vwBar">Listo</span><div class="vw-prog"><i id="vwProg"></i></div>
+    <div class="vw-opts">
+      <button data-a="vValves" id="vwValves" aria-pressed="false" title="Mostrar números de pistones">123</button>
+      <button data-a="vCount" id="vwCount" aria-pressed="true" title="Un compás de entrada antes de empezar">1·2·3·4</button>
+    </div></div>
+  <div class="vw-ctrl">
+    <button data-a="vPrev" aria-label="Marcha anterior">⏮</button>
+    <div class="vw-tempo">
+      <button data-a="vTempo" data-d="-4" aria-label="Más lento">−</button>
+      <div class="bpm"><b id="vwBpm">84</b><span>BPM</span></div>
+      <button data-a="vTempo" data-d="4" aria-label="Más rápido">+</button>
+    </div>
+    <button class="play" data-a="vPlay" id="vwPlay" aria-label="Empezar">▶</button>
+    <button data-a="vRestart" aria-label="Volver al principio de la marcha" title="Volver al principio">⟲</button>
+    <button data-a="vNext" aria-label="Marcha siguiente">⏭</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================= utilidades ================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2, 10);
+const pct = v => v == null ? "—" : Math.round(v * 100) + "%";
+const slug = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]/g,"");
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const DIAS = ["dom","lun","mar","mié","jue","vie","sáb"], MESES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const isoDate = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parseD = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const fmtLargo = s => { const d = parseD(s); return DIAS[d.getDay()]+" "+d.getDate()+" "+MESES[d.getMonth()]; };
+const todayIso = () => isoDate(new Date());
+function dateBox(s){ const d = parseD(s); return `<div class="date"><span>${DIAS[d.getDay()]}</span><b>${d.getDate()}</b><span>${MESES[d.getMonth()]}</span></div>`; }
+
+/* ================= Supabase ================= */
+const SB_URL = "https://jqycrlxrljulunjjwtxp.supabase.co";
+const SB_KEY = "sb_publishable_2qZom2sEuDtqTvdPRsIRyA_QN1HXO5C"; // clave pública (la seguridad la dan las reglas RLS del SQL)
+const EMAIL_DOMAIN = "veracreu.app"; // el usuario se guarda como usuario@veracreu.app (nadie lo ve)
+const sb = window.supabase.createClient(SB_URL, SB_KEY, {auth:{persistSession:true, autoRefreshToken:true}});
+const toEmail = u => u + "@" + EMAIL_DOMAIN;
+const newId = () => crypto.randomUUID();
+const must = r => { if (r.error) throw r.error; return r.data; };
+const pubUrl = path => SB_URL + "/storage/v1/object/public/partituras/" + path.split("/").map(encodeURIComponent).join("/");
+const safeName = n => { const m = String(n).match(/\.([A-Za-z0-9]+)$/); const ext = m ? "." + m[1].toLowerCase() : "";
+  return String(n).replace(/\.[A-Za-z0-9]+$/, "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9._-]+/g, "_").slice(0, 80) + ext; };
+const VOCES_BASE = []; // las voces viven en la base de datos
+
+/* ================= datos en memoria (se cargan de Supabase) ================= */
+let DB = {voces:[], miembros:[], ensayos:[], marchas:[], eventos:[], ajustes:{}};
+async function fetchAll(table, order){ // Supabase devuelve como mucho 1000 filas por petición
+  let out = [], from = 0;
+  for (;;){ let q = sb.from(table).select("*"); for (const o of order) q = q.order(o);
+    const rows = must(await q.range(from, from + 999)); out = out.concat(rows); if (rows.length < 1000) break; from += 1000; }
+  return out;
+}
+async function loadVoces(){ DB.voces = must(await sb.from("voces").select("*").order("orden")); }
+async function refresh(){
+  const [voces, miembros, marchas, partes, ensayos, eventos, evM, eResp, vResp, asis, ajustes] = await Promise.all([
+    fetchAll("voces", ["orden"]), fetchAll("miembros", ["created_at"]), fetchAll("marchas", ["titulo"]), fetchAll("partes", ["marcha_id","voz"]),
+    fetchAll("ensayos", ["fecha"]), fetchAll("eventos", ["fecha"]), fetchAll("evento_marchas", ["evento_id","orden"]),
+    fetchAll("ensayo_resp", ["ensayo_id","miembro_id"]), fetchAll("evento_resp", ["evento_id","miembro_id"]),
+    fetchAll("asistencia", ["ensayo_id","miembro_id"]), fetchAll("ajustes", ["miembro_id"])]);
+  const marchaPorId = {}, ensPorId = {}, evPorId = {};
+  const ms = marchas.map(m => (marchaPorId[m.id] = {id:m.id, titulo:m.titulo, bpm:m.bpm, compas:m.compas, compases:m.compases, partes:{}}));
+  ms.sort((a, b) => a.titulo.localeCompare(b.titulo, "es"));
+  for (const p of partes) if (marchaPorId[p.marcha_id]) marchaPorId[p.marcha_id].partes[p.voz] = {tipo:p.tipo, path:p.path, nombre:p.nombre};
+  const es = ensayos.map(e => (ensPorId[e.id] = {id:e.id, fecha:e.fecha, hora:e.hora, lugar:e.lugar, resp:{}, lista:e.lista_pasada ? {} : null}));
+  for (const r of eResp) if (ensPorId[r.ensayo_id]) ensPorId[r.ensayo_id].resp[r.miembro_id] = r.resp;
+  for (const a of asis) { const e = ensPorId[a.ensayo_id]; if (e) { e.lista = e.lista || {}; e.lista[a.miembro_id] = true; } }
+  const evs = eventos.map(e => (evPorId[e.id] = {id:e.id, titulo:e.titulo, tipo:e.tipo, fecha:e.fecha, hora:e.hora, cita:e.cita, lugar:e.lugar, inv:"", marchas:[], resp:{}}));
+  for (const x of evM) if (evPorId[x.evento_id]) evPorId[x.evento_id].marchas.push(x.marcha_id);
+  for (const r of vResp) if (evPorId[r.evento_id]) evPorId[r.evento_id].resp[r.miembro_id] = r.resp;
+  const aj = {}; for (const a of ajustes) aj[a.miembro_id] = {valves:a.valves, count:a.count};
+  if (S.guestAj) aj.invitado = S.guestAj;
+  DB = {voces, miembros:miembros.map(m => ({id:m.id, nombre:m.nombre, usuario:m.usuario, voz:m.voz, rol:m.rol, estado:m.estado})), ensayos:es, marchas:ms, eventos:evs, ajustes:aj};
+  if (S.user && me()?.rol === "admin" && me()?.estado === "activo"){ // contraseñas de invitados (solo admins)
+    try { for (const s of must(await sb.from("evento_secretos").select("*"))) { const ev = evPorId[s.evento_id]; if (ev) ev.inv = s.pass; } } catch(e){}
+  }
+}
+async function run(fn){ try { await fn(); } catch(e){ console.error(e); toast("No se pudo guardar: " + (e.message || e)); try { await refresh(); render(); } catch(_){} } }
+async function saveAjustes(){ if (!S.user) { S.guestAj = DB.ajustes.invitado; return; } const a = DB.ajustes[S.user] || {};
+  await run(async () => must(await sb.from("ajustes").upsert({miembro_id:S.user, valves:!!a.valves, count:a.count !== false}))); }
+
+/* ---------- archivos de partituras (Supabase Storage + copia local para tocar sin cobertura) ---------- */
+const files = (() => {
+  const mem = new Map(); let dbp = null;
+  const open = () => dbp || (dbp = new Promise((res, rej) => { try { const r = indexedDB.open("veracreu", 1); r.onupgradeneeded = () => r.result.createObjectStore("files"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch(e){ rej(e); } }));
+  return {
+    async put(k, v){ mem.set(k, v); try { const db = await open(); await new Promise((res, rej) => { const tx = db.transaction("files","readwrite"); tx.objectStore("files").put(v, k); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); } catch(e){} },
+    async get(k){ if (mem.has(k)) return mem.get(k); try { const db = await open(); return await new Promise((res, rej) => { const q = db.transaction("files").objectStore("files").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch(e){ return undefined; } },
+    async del(k){ mem.delete(k); try { const db = await open(); db.transaction("files","readwrite").objectStore("files").delete(k); } catch(e){} }
+  };
+})();
+async function getFile(p){ // primero la copia local; si no hay, se descarga y se guarda para la próxima vez
+  const key = "p:" + p.path; const hit = await files.get(key); if (hit) return hit;
+  const r = await fetch(pubUrl(p.path)); if (!r.ok) throw new Error("No se pudo descargar la partitura (" + r.status + "). Comprueba la conexión.");
+  const v = p.tipo === "xml" ? await r.text() : await r.blob(); await files.put(key, v); return v;
+}
+async function releasePath(path){ // borra el archivo del almacenamiento si ya no lo usa ninguna voz
+  if (!path || DB.marchas.some(m => Object.values(m.partes).some(p => p.path === path))) return;
+  try { await sb.storage.from("partituras").remove([path]); } catch(e){} files.del("p:" + path);
+}
+
+/* ================= consultas ================= */
+const voz = id => DB.voces.find(v => v.id === id) || {id, nombre:"Sin voz", familia:"", dig:"none"};
+const miembro = id => DB.miembros.find(m => m.id === id);
+const activos = () => DB.miembros.filter(m => m.estado === "activo");
+const pendientes = () => DB.miembros.filter(m => m.estado === "pendiente");
+const marcha = id => DB.marchas.find(m => m.id === id);
+const ensayosOrden = () => DB.ensayos.slice().sort((a,b) => a.fecha.localeCompare(b.fecha));
+const proximosEnsayos = () => ensayosOrden().filter(e => e.fecha >= todayIso());
+const pasadosEnsayos = () => ensayosOrden().filter(e => e.fecha < todayIso()).reverse();
+const proximosEventos = () => DB.eventos.slice().sort((a,b) => a.fecha.localeCompare(b.fecha)).filter(e => e.fecha >= todayIso());
+function resumen(x){ const act = activos(); const si = act.filter(m => x.resp[m.id]==="si").length, no = act.filter(m => x.resp[m.id]==="no").length;
+  const pres = x.lista ? act.filter(m => x.lista[m.id]).length : null;
+  return {total:act.length, si, no, sin:act.length-si-no, pres, pSi: si/act.length, pPres: pres==null ? null : pres/act.length}; }
+function pctPersona(id){ const ps = DB.ensayos.filter(e => e.lista); if (!ps.length) return null; return ps.filter(e => e.lista[id]).length / ps.length; }
+function coberturaVoces(x){ return DB.voces.map(v => { const ms = activos().filter(m => m.voz === v.id); return {v, total:ms.length, si: ms.filter(m => x.resp[m.id]==="si").length}; }).filter(c => c.total); }
+function beatsPerBar(compas){ const [n, d] = compas.split("/").map(Number); return (d === 8 && n % 3 === 0) ? n/3 : n; }
+function beatWhole(compas){ const [n, d] = compas.split("/").map(Number); return (d === 8 && n % 3 === 0) ? 3/d : 1/d; }
+const durSeg = m => m.compases * beatsPerBar(m.compas) * 60 / m.bpm;
+const mmss = s => Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
+
+/* ================= estado de la interfaz ================= */
+const S = {user:null, tab:"inicio", stack:[], seg:"ensayos", screen:"portada", guest:null, invList:null, guestAj:null, evDraft:[]};
+const me = () => miembro(S.user);
+const isAdmin = () => me()?.rol === "admin";
+function go(view, param){ S.stack.push({view, param}); render(); window.scrollTo(0,0); }
+function back(){ S.stack.pop(); render(); }
+function toast(t){ const r = $("#toastRoot"); r.innerHTML = `<div class="toast" role="status">${esc(t)}</div>`; clearTimeout(toast.t); toast.t = setTimeout(() => r.innerHTML = "", 2300); }
+
+/* ================= iconos ================= */
+const IC = {
+  inicio:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>',
+  partituras:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+  agenda:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  gestion:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  perfil:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>'
+};
+
+/* ================= render principal ================= */
+function render(){
+  const main = $("#main"), nav = $("#nav");
+  document.body.classList.toggle("anon", !S.user && S.screen === "portada");
+  if (!S.user){ nav.hidden = true; $("#who").innerHTML = S.screen === "invitado" ? '<b>Invitado</b>' + esc(S.guest?.voz ? voz(S.guest.voz).nombre : "") : '';
+    main.innerHTML = (ANON[S.screen] || ANON.portada)(); return; }
+  const u = me();
+  $("#who").innerHTML = `<b>${esc(u.nombre)}</b>${esc(voz(u.voz).nombre)}${u.rol==="admin" ? " · Admin" : ""}`;
+  if (u.estado === "pendiente"){ nav.hidden = true; main.innerHTML = vPendiente(); return; }
+  nav.hidden = false;
+  const tabs = [["inicio","Inicio"],["partituras","Partituras"],["agenda","Agenda"]];
+  if (isAdmin()) tabs.push(["gestion","Gestión"]);
+  tabs.push(["perfil","Perfil"]);
+  const npend = pendientes().length;
+  $("#navIn").innerHTML = tabs.map(([k,t]) => `<button data-a="tab" data-k="${k}" ${S.tab===k ? 'aria-current="page"' : ""}>${IC[k]}<span>${t}</span>${k==="gestion" && npend ? `<i class="badge">${npend}</i>` : ""}</button>`).join("");
+  const top = S.stack[S.stack.length-1];
+  const V = top ? VIEWS[top.view] : VIEWS[S.tab];
+  main.innerHTML = V(top?.param);
+}
+
+/* ================= pantallas: acceso ================= */
+
+/* ---------- piezas visuales de la portada e inicio ---------- */
+const SS_2027 = "2027-03-21"; // Domingo de Ramos 2027 (Pascua el 28 de marzo)
+const daysTo = f => Math.round((parseD(f) - parseD(todayIso())) / 864e5);
+const cuando = n => n === 0 ? "hoy" : n === 1 ? "mañana" : n < 0 ? "hace " + (-n) + " días" : "en " + n + " días";
+const saludo = () => { const h = new Date().getHours(); return h < 14 ? "Buenos días" : h < 21 ? "Buenas tardes" : "Buenas noches"; };
+const INSTR = {
+  Metales:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13h12"/><path d="M14 10v6l8 4V6z"/><path d="M6 13V9M9 13V9M12 13V9"/></svg>',
+  Cornetas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3c3 0 4-4 7-4h2"/><path d="M14 6v8l8 4V2z" transform="translate(0 2)"/><path d="M5 12c0 3 3 5 7 5"/></svg>',
+  "Percusión":'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="9" rx="8" ry="3"/><path d="M4 9v7c0 1.7 3.6 3 8 3s8-1.3 8-3V9"/><path d="M4 3l6 4M20 3l-6 4"/></svg>'
+};
+const instrIcon = v => INSTR[voz(v).familia] || INSTR.Metales;
+function ring(p, size, label){ const r = size/2 - 6, c = 2*Math.PI*r, v = Math.max(0, Math.min(1, p || 0));
+  return `<div class="ring" style="width:${size}px;height:${size}px" role="img" aria-label="${pct(p)} ${esc(label||"")}"><svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="color-mix(in srgb,var(--muted) 20%,transparent)" stroke-width="7"/><circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--ok)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${c*v} ${c}" transform="rotate(-90 ${size/2} ${size/2})"/></svg><b style="font-size:${size < 60 ? 11.5 : 16}px;${label ? "top:28%;" : ""}">${pct(p)}</b>${label ? `<small>${esc(label)}</small>` : ""}</div>`; }
+function staffArt(){ // pentagrama dorado con un cabezal que lo recorre (la idea del desplazamiento)
+  const notes = [[30,3],[62,1],[94,4],[126,2],[158,5],[190,3],[222,1],[254,0],[286,2],[318,4],[350,3],[382,1]];
+  return `<svg class="staff" viewBox="0 0 420 92" preserveAspectRatio="none" aria-hidden="true">
+    ${[0,1,2,3,4].map(i => `<line class="l" x1="0" x2="420" y1="${18+i*14}" y2="${18+i*14}" style="animation-delay:${i*.08}s"/>`).join("")}
+    ${notes.map(([x,k]) => `<ellipse cx="${x}" cy="${74-k*7}" rx="6" ry="4.4" fill="#f0cf86" transform="rotate(-20 ${x} ${74-k*7})"/><line x1="${x+5.5}" x2="${x+5.5}" y1="${74-k*7}" y2="${46-k*7}" stroke="#f0cf86" stroke-width="1.4"/>`).join("")}
+    <g class="head"><rect x="0" y="6" width="3" height="80" rx="1.5" fill="#fff" opacity=".9"/><rect x="-14" y="6" width="14" height="80" fill="url(#hg)"/></g>
+    <defs><linearGradient id="hg"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient></defs>
+  </svg>`; }
+function ssBand(){ const n = daysTo(SS_2027); if (n < 0) return "";
+  return `<div class="ss"><svg width="26" height="34" viewBox="0 0 30 40" aria-hidden="true"><rect x="12" y="1" width="6" height="38" rx="1.2" fill="var(--oro)"/><rect x="3" y="10" width="24" height="6" rx="1.2" fill="var(--oro)"/></svg>
+    <div class="grow"><div class="eyebrow">Semana Santa 2027</div><div class="small">Domingo de Ramos · 21 de marzo</div></div><div style="text-align:right"><div class="n">${n}</div><div class="tiny muted">días</div></div></div>`; }
+const ANON = {};
+ANON.portada = () => `<div class="fade-in" style="display:flex;flex-direction:column;gap:14px">
+  <section class="hero" style="padding-bottom:118px;text-align:center;align-items:center">
+    ${staffArt()}
+    <img class="crestbig" src="escudo-480.png" alt="Escudo de la Vera Creu" width="150" height="161">
+    <div class="title">VERA CREU</div>
+    <span class="kicker">Cornetas y tambores · Oliva</span>
+  </section>
+  <button class="role main" data-a="screen" data-v="acceso"><span class="ico">${IC.perfil}</span><span class="grow"><span class="t" style="display:block">Iniciar sesión</span><span class="s">Entra con tu usuario y contraseña</span></span><span class="chev">›</span></button>
+  <button class="role" data-a="screen" data-v="registro"><span class="ico">${INSTR.Metales}</span><span class="grow"><span class="t" style="display:block">Registrarse</span><span class="s">Eres de la banda y aún no tienes cuenta</span></span><span class="chev">›</span></button>
+  <button class="role" data-a="screen" data-v="invitados"><span class="ico">${IC.agenda}</span><span class="grow"><span class="t" style="display:block">Invitados</span><span class="s">Músicos contratados para una salida</span></span><span class="chev">›</span></button>
+  </div>`;
+ANON.acceso = () => `<button class="back" data-a="screen" data-v="portada">‹ Volver</button>
+  <div class="sec-title"><h1>Iniciar sesión</h1></div>
+  <form class="card" data-f="acceso" novalidate>
+    <div class="field"><label for="aUser">Usuario</label><input id="aUser" name="usuario" required autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+    <div class="field"><label for="aPass">Contraseña</label><input id="aPass" name="pass" type="password" required autocomplete="current-password"></div>
+    <p class="err" id="formErr" role="alert" hidden></p>
+    <button class="btn block">Entrar</button>
+    <button type="button" class="back small" style="align-self:center" data-a="screen" data-v="registro">¿No tienes cuenta? Regístrate</button>
+  </form>
+  `;
+function vozOptions(sel){ const fams = [...new Set(DB.voces.map(v => v.familia))];
+  return fams.map(f => `<optgroup label="${esc(f)}">${DB.voces.filter(v => v.familia===f).map(v => `<option value="${v.id}" ${v.id===sel?"selected":""}>${esc(v.nombre)}</option>`).join("")}</optgroup>`).join(""); }
+ANON.registro = () => `<button class="back" data-a="screen" data-v="portada">‹ Volver</button>
+  <div class="sec-title"><h1>Registrarse</h1></div>
+  <form class="card" data-f="registro">
+    <div class="field"><label for="rUser">Usuario</label><input id="rUser" name="usuario" required minlength="3" maxlength="20" pattern="[A-Za-z0-9._\\-]+" title="Solo letras, números, punto, guion o guion bajo, sin espacios" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+    <div class="field"><label for="rPass">Contraseña</label><input id="rPass" name="pass" type="password" minlength="6" required autocomplete="new-password"></div>
+    <div class="field"><label for="rNombre">Nombre</label><input id="rNombre" name="nombre" required autocomplete="name"></div>
+    <div class="field"><label for="rVoz">Instrumento o voz</label><select id="rVoz" name="voz">${DB.voces.map(v => `<option value="${v.id}">${esc(v.nombre)}</option>`).join("")}</select></div>
+    <p class="err" id="formErr" role="alert" hidden></p>
+    <p class="note">La contraseña necesita al menos 6 caracteres. Un administrador revisará tu alta y, cuando te acepte, verás las partituras de tu voz.</p>
+    <button class="btn block">Enviar solicitud</button>
+  </form>`;
+ANON.invitados = () => { const evs = S.invList;
+  return `<button class="back" data-a="screen" data-v="portada">‹ Volver</button>
+  <div class="sec-title"><h1>Invitados</h1></div>
+  <p class="small muted" style="margin:0">Si la banda te ha contratado para una salida, elígela y escribe la contraseña que te han dado.</p>
+  <div class="list">${evs === null ? '<div class="empty">Cargando…</div>' : evs.map(ev => `<button class="item" data-a="invEvento" data-id="${ev.id}">${dateBox(ev.fecha)}<div class="grow"><div class="t">${esc(ev.titulo)}</div><div class="s">${esc(ev.tipo)} · cita ${esc(ev.cita)} · ${esc(ev.lugar)}</div></div><span class="chev">🔒</span></button>`).join("") || '<div class="empty">Ahora mismo no hay salidas abiertas a invitados.</div>'}</div>`; };
+ANON.invitado = () => { const g = S.guest, ev = DB.eventos.find(e => e.id === g?.ev); if (!ev) { S.screen = "invitados"; return ANON.invitados(); }
+  let h = `<button class="back" data-a="guestOut">‹ Salir</button>
+  <section class="salida"><span class="kicker" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#e9c77d;font-weight:700">Invitado · ${esc(ev.tipo)}</span>
+    <h3>${esc(ev.titulo)}</h3><div class="meta">${esc(fmtLargo(ev.fecha))} · cita ${esc(ev.cita)} · empieza ${esc(ev.hora)}<br>${esc(ev.lugar)}</div></section>`;
+  if (!g.voz){
+    h += `<div class="card"><h2>¿Qué tocas?</h2><div class="pair">${DB.voces.map(v => `<button class="btn ghost" data-a="guestVoz" data-v="${v.id}">${esc(v.nombre)}</button>`).join("")}</div></div>`;
+  } else {
+    h += `<div class="row spread"><span class="eyebrow">Repertorio · ${esc(voz(g.voz).nombre)}</span><button class="back small" data-a="guestVoz" data-v="">Cambiar voz</button></div>
+    <div class="list">${ev.marchas.map((mid,i) => { const m = marcha(mid); const p = m?.partes[g.voz];
+      return `<button class="item" data-a="guestPlay" data-i="${i}"><b class="num" style="width:22px;color:var(--oro)">${i+1}</b><div class="grow"><div class="t">${esc(m?.titulo || "—")}</div><div class="s num">${m?.bpm} BPM · ${m ? mmss(durSeg(m)) : ""}</div></div>${p ? '<span class="chev">▶</span>' : '<span class="chip ko">Falta tu voz</span>'}</button>`; }).join("")}</div>
+    <p class="note">Solo ves las partituras de esta salida. Gracias por tocar con la Vera Creu.</p>`;
+  }
+  return h; };
+function vPendiente(){
+  const u = me();
+  return `<div class="card"><span class="eyebrow">Alta enviada</span><h3>Hola, ${esc(u.nombre.split(" ")[0])}</h3>
+  <p style="margin:0">Tu solicitud como <b>${esc(voz(u.voz).nombre)}</b> está pendiente. En cuanto un administrador la apruebe podrás ver tus partituras y la agenda.</p>
+  <div class="pair"><button class="btn" data-a="comprobar">Comprobar ahora</button><button class="btn ghost" data-a="logout">Salir</button></div></div>`;
+}
+
+/* ================= pantallas: músico ================= */
+function respButtons(kind, id, actual){
+  return `<div class="pair">
+    <button class="btn ${actual==="si" ? "ok" : "sel-off"}" data-a="resp" data-k="${kind}" data-id="${id}" data-v="si" aria-pressed="${actual==="si"}">✓ Voy</button>
+    <button class="btn ${actual==="no" ? "ko" : "sel-off"}" data-a="resp" data-k="${kind}" data-id="${id}" data-v="no" aria-pressed="${actual==="no"}">✕ No puedo</button>
+  </div>`;
+}
+function meter(r){ return `<div class="meter" role="img" aria-label="${r.si} van, ${r.no} no van, ${r.sin} sin contestar"><i style="width:${r.si/r.total*100}%"></i><i class="no" style="width:${r.no/r.total*100}%"></i></div>`; }
+const VIEWS = {};
+VIEWS.inicio = () => {
+  const u = me(), v = voz(u.voz), e = proximosEnsayos()[0], ev = proximosEventos()[0];
+  const conVoz = DB.marchas.filter(m => m.partes[u.voz]).length;
+  const playable = ev ? ev.marchas.filter(id => marcha(id)?.partes[u.voz]).length : 0;
+  let h = `<section class="hero" style="padding-bottom:108px">
+    ${staffArt()}<img class="mark" src="escudo-480.png" alt="">
+    <div class="row spread"><span class="kicker">${saludo()}</span><span class="vchip">${instrIcon(u.voz)}${esc(v.nombre)}</span></div>
+    <div class="hi">${esc(u.nombre.split(" ")[0])}</div>
+    ${ev ? `<div class="pill"><b class="n">${Math.max(0, daysTo(ev.fecha))}</b><span>días para <b>${esc(ev.titulo)}</b><br><span style="opacity:.8">${esc(ev.tipo)} · ${esc(fmtLargo(ev.fecha))} · ${esc(ev.hora)}</span></span></div>
+    <button class="btn gold block" data-a="playEvent" data-id="${ev.id}" ${playable ? "" : "disabled"}>▶ Repasar el repertorio</button>` : ""}
+  </section>`;
+  if (isAdmin() && pendientes().length) h += `<button class="alert" data-a="goAdmin" data-v="componentes"><span class="dot">${pendientes().length}</span><span class="grow"><b>Altas pendientes</b><br><span class="small muted">Revisa y asigna su voz</span></span><span class="chev">›</span></button>`;
+  if (e){ const r = resumen(e), mine = e.resp[u.id], n = daysTo(e.fecha);
+    h += `<div class="card">
+      <div class="ens">
+        <div class="bigdate"><span>${DIAS[parseD(e.fecha).getDay()]}</span><b>${parseD(e.fecha).getDate()}</b><i>${MESES[parseD(e.fecha).getMonth()]}</i></div>
+        <div style="min-width:0"><span class="when">Ensayo ${cuando(n)}</span><h3>${esc(e.hora)} h</h3><div class="muted small">${esc(e.lugar)}</div></div>
+        ${ring(r.pSi, 74, "van")}
+      </div>
+      ${mine ? "" : `<div class="small" style="font-weight:700;color:var(--warn)">¿Vienes? El director necesita saberlo.</div>`}
+      ${respButtons("ensayo", e.id, mine)}
+      <button class="back small" style="align-self:flex-end" data-a="open" data-v="ensayo" data-id="${e.id}">${r.si} van · ${r.no} no · ${r.sin} sin contestar ›</button>
+    </div>`; }
+  if (isAdmin() && e){ const flojas = coberturaVoces(e).filter(c => c.si/c.total < .5);
+    if (flojas.length) h += `<div class="card"><h2>Voces flojas el ${esc(fmtLargo(e.fecha))}</h2><div class="row wrap">${flojas.map(c => `<span class="chip ${c.si===0?"ko":"warn"} num">${esc(c.v.nombre)} ${c.si}/${c.total}</span>`).join("")}</div></div>`; }
+  if (ev){ const mine = ev.resp[u.id];
+    h += `<section class="salida">
+      <div class="row spread"><span class="kicker" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#e9c77d;font-weight:700">Próxima salida · ${esc(ev.tipo)}</span>${mine === "si" ? '<span class="chip ok" style="background:#e3f4ea">Vas</span>' : mine === "no" ? '<span class="chip ko" style="background:#f8e1e1">No vas</span>' : '<span class="chip warn" style="background:#fbecd2">Contesta</span>'}</div>
+      <h3>${esc(ev.titulo)}</h3>
+      <div class="meta">${esc(fmtLargo(ev.fecha))} · cita ${esc(ev.cita)} · empieza ${esc(ev.hora)}<br>${esc(ev.lugar)}</div>
+      <div class="reps">${ev.marchas.map(id => `<span class="${marcha(id)?.partes[u.voz] ? "" : "off"}">${esc(marcha(id)?.titulo || "—")}</span>`).join("")}</div>
+      <button class="btn ghost" style="border-color:rgba(240,207,134,.5);color:#f6ecd8" data-a="open" data-v="evento" data-id="${ev.id}">Ver salida y confirmar</button>
+    </section>`; }
+  const p = pctPersona(u.id);
+  h += `<div class="tiles">
+    <button class="tile" data-a="tab" data-k="partituras"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg><b>${conVoz}<small style="font-size:13px;color:var(--muted)">/${DB.marchas.length}</small></b><span>marchas con tu voz</span></button>
+    <button class="tile" data-a="tab" data-k="agenda"><svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><b>${proximosEnsayos().length + proximosEventos().length}</b><span>ensayos y salidas</span></button>
+    <div class="tile">${ring(p, 56)}<span>tu asistencia</span></div>
+  </div>
+  ${ssBand()}`;
+  return `<div class="fade-in" style="display:flex;flex-direction:column;gap:14px">${h}</div>`;
+};
+VIEWS.partituras = () => {
+  const u = me(), v = voz(u.voz);
+  return `<div class="sec-title"><h1>Partituras</h1><span class="chip">${esc(v.nombre)}</span></div>
+  <div class="list">${DB.marchas.map(m => { const p = m.partes[u.voz];
+    const tag = !p ? '<span class="chip ko">Falta tu voz</span>' : p.tipo==="xml" ? '<span class="chip ok">Modo preciso</span>' : '<span class="chip">Escaneada</span>';
+    return `<button class="item" data-a="playOne" data-id="${m.id}" ${p?"":'aria-disabled="true"'}><div class="grow"><div class="t">${esc(m.titulo)}</div><div class="s num">${m.bpm} BPM · ${esc(m.compas)} · ${m.compases} compases · ${mmss(durSeg(m))}${m.ejemplo ? " · ejemplo" : ""}</div></div>${tag}</button>`; }).join("")}</div>
+  <p class="note">"Modo preciso" marca el compás exacto y respeta las repeticiones. "Escaneada" baja a velocidad constante con una línea guía.</p>`;
+};
+VIEWS.agenda = () => {
+  const u = me();
+  let h = `<div class="sec-title"><h1>Agenda</h1></div>
+  <div class="seg" role="group" aria-label="Tipo"><button data-a="seg" data-v="ensayos" aria-pressed="${S.seg==="ensayos"}">Ensayos</button><button data-a="seg" data-v="eventos" aria-pressed="${S.seg==="eventos"}">Salidas y conciertos</button></div>`;
+  if (S.seg === "ensayos"){
+    h += `<div class="list">${proximosEnsayos().map(e => { const r = e.resp[u.id];
+      return `<button class="item" data-a="open" data-v="ensayo" data-id="${e.id}">${dateBox(e.fecha)}<div class="grow"><div class="t">Ensayo · ${esc(e.hora)}</div><div class="s">${esc(e.lugar)} · ${resumen(e).si} confirman</div></div>${r==="si" ? '<span class="chip ok">Voy</span>' : r==="no" ? '<span class="chip ko">No voy</span>' : '<span class="chip warn">Contesta</span>'}</button>`; }).join("") || '<div class="empty">No hay ensayos programados.</div>'}</div>
+    <div class="eyebrow" style="margin-top:6px">Ensayos anteriores</div>
+    <div class="list">${pasadosEnsayos().slice(0,6).map(e => `<div class="item">${dateBox(e.fecha)}<div class="grow"><div class="t">Ensayo</div><div class="s num">Asistencia ${pct(resumen(e).pPres)}</div></div>${e.lista?.[u.id] ? '<span class="chip ok">Fuiste</span>' : '<span class="chip ko">Faltaste</span>'}</div>`).join("")}</div>`;
+  } else {
+    h += `<div class="list">${proximosEventos().map(ev => { const r = ev.resp[u.id];
+      return `<button class="item" data-a="open" data-v="evento" data-id="${ev.id}">${dateBox(ev.fecha)}<div class="grow"><div class="t">${esc(ev.titulo)}</div><div class="s">${esc(ev.tipo)} · ${esc(ev.hora)} · ${ev.marchas.length} marchas</div></div>${r==="si" ? '<span class="chip ok">Voy</span>' : r==="no" ? '<span class="chip ko">No voy</span>' : '<span class="chip warn">Contesta</span>'}</button>`; }).join("") || '<div class="empty">No hay salidas programadas.</div>'}</div>`;
+  }
+  return h;
+};
+VIEWS.ensayo = id => {
+  const e = DB.ensayos.find(x => x.id === id), u = me(); if (!e) return "";
+  const r = resumen(e);
+  return `<button class="back" data-a="back">‹ Volver</button>
+  <div class="card"><div class="row">${dateBox(e.fecha)}<div class="grow"><span class="eyebrow">Ensayo</span><h3>${esc(fmtLargo(e.fecha))} · ${esc(e.hora)}</h3><div class="muted small">${esc(e.lugar)}</div></div></div>
+  ${e.fecha >= todayIso() ? respButtons("ensayo", e.id, e.resp[u.id]) : ""}
+  ${meter(r)}<div class="small"><b class="num">${r.si}</b> van · <b class="num">${r.no}</b> no · <b class="num">${r.sin}</b> sin contestar</div></div>
+  <div class="card"><h2>Por voces</h2>${coberturaVoces(e).map(c => `<div class="row spread small"><span>${esc(c.v.nombre)}</span><span class="num ${c.si===0 ? "chip ko" : ""}">${c.si} / ${c.total}</span></div>`).join("")}</div>
+  ${isAdmin() ? `<button class="btn block" data-a="goAdmin" data-v="lista" data-id="${e.id}">Pasar lista</button>` : ""}`;
+};
+VIEWS.evento = id => {
+  const ev = DB.eventos.find(x => x.id === id), u = me(); if (!ev) return "";
+  const r = resumen(ev);
+  return `<button class="back" data-a="back">‹ Volver</button>
+  <div class="card"><div class="row">${dateBox(ev.fecha)}<div class="grow"><span class="eyebrow">${esc(ev.tipo)}</span><h3>${esc(ev.titulo)}</h3><div class="muted small">${esc(ev.lugar)} · ${esc(ev.hora)} · cita ${esc(ev.cita)}</div></div></div>
+  ${respButtons("evento", ev.id, ev.resp[u.id])}
+  ${meter(r)}<div class="small"><b class="num">${r.si}</b> van · <b class="num">${r.no}</b> no · <b class="num">${r.sin}</b> sin contestar</div></div>
+  <div class="eyebrow">Repertorio en orden</div>
+  <div class="list">${ev.marchas.map((mid,i) => { const m = marcha(mid); const p = m?.partes[u.voz];
+    return `<button class="item" data-a="playEvent" data-id="${ev.id}" data-i="${i}"><b class="num" style="width:22px;color:var(--oro)">${i+1}</b><div class="grow"><div class="t">${esc(m?.titulo || "—")}</div><div class="s num">${m?.bpm} BPM · ${m ? mmss(durSeg(m)) : ""}</div></div>${p ? '<span class="chev">▶</span>' : '<span class="chip ko">Falta tu voz</span>'}</button>`; }).join("")}</div>`;
+};
+VIEWS.perfil = () => {
+  const u = me(), aj = DB.ajustes[u.id] || {};
+  return `<div class="sec-title"><h1>Perfil</h1></div>
+  <form class="card" data-f="perfil">
+    <div class="field"><label for="pUser">Usuario</label><input id="pUser" value="${esc(u.usuario || "")}" disabled></div>
+    <div class="field"><label for="pNombre">Nombre</label><input id="pNombre" name="nombre" value="${esc(u.nombre)}"></div>
+    <div class="field"><label for="pVoz">Mi voz</label><select id="pVoz" name="voz">${vozOptions(u.voz)}</select></div>
+    <label class="switch"><span><b>Números de pistones</b><br><span class="small muted">Se escriben debajo de cada nota en las partituras en modo preciso</span></span><input type="checkbox" name="valves" ${aj.valves ? "checked" : ""}></label>
+    <label class="switch"><span><b>Compás de entrada</b><br><span class="small muted">Cuenta 1·2·3·4 antes de arrancar la partitura</span></span><input type="checkbox" name="count" ${aj.count !== false ? "checked" : ""}></label>
+    <button class="btn">Guardar</button>
+  </form>
+  <form class="card" data-f="pass"><h2>Cambiar contraseña</h2>
+    <div class="field"><label for="pPass">Nueva contraseña</label><input id="pPass" name="pass" type="password" minlength="6" required autocomplete="new-password"></div>
+    <p class="err" id="formErr" role="alert" hidden></p>
+    <button class="btn ghost">Cambiar contraseña</button></form>
+  <button class="btn ghost block" data-a="logout">Cerrar sesión</button>`;
+};
+
+/* ================= pantallas: administración ================= */
+VIEWS.gestion = () => {
+  const pe = proximosEnsayos()[0], ult = pasadosEnsayos()[0];
+  const media = (() => { const ps = DB.ensayos.filter(e => e.lista); return ps.length ? ps.reduce((a,e) => a + resumen(e).pPres, 0)/ps.length : null; })();
+  return `<div class="sec-title"><h1>Gestión</h1></div>
+  <div class="pair">
+    <div class="card"><h2>Media asistencia</h2><span class="big num">${pct(media)}</span><span class="tiny muted">ensayos con lista pasada</span></div>
+    <div class="card"><h2>Próximo ensayo</h2><span class="big num">${pe ? pct(resumen(pe).pSi) : "—"}</span><span class="tiny muted">${pe ? "confirman · "+esc(fmtLargo(pe.fecha)) : "sin fecha"}</span></div>
+  </div>
+  <div class="list">
+    <button class="item" data-a="goAdmin" data-v="asistencia"><div class="grow"><div class="t">Asistencia</div><div class="s">Porcentajes por ensayo, por voz y por persona${ult ? " · último " + pct(resumen(ult).pPres) : ""}</div></div><span class="chev">›</span></button>
+    <button class="item" data-a="goAdmin" data-v="componentes"><div class="grow"><div class="t">Componentes</div><div class="s">${activos().length} activos · aprobar altas y asignar voces</div></div>${pendientes().length ? `<span class="chip warn">${pendientes().length} pendientes</span>` : ""}<span class="chev">›</span></button>
+    <button class="item" data-a="goAdmin" data-v="marchas"><div class="grow"><div class="t">Marchas y partituras</div><div class="s">${DB.marchas.length} marchas · subir PDF, foto o MusicXML por voz</div></div><span class="chev">›</span></button>
+    <button class="item" data-a="goAdmin" data-v="agendaAdmin"><div class="grow"><div class="t">Ensayos y salidas</div><div class="s">Crear ensayos, conciertos y procesiones con su repertorio</div></div><span class="chev">›</span></button>
+  </div>`;
+};
+function barChart(list){ // asistencia real por ensayo
+  const W = 320, H = 130, pad = 22, bw = (W - pad) / list.length;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Asistencia de los últimos ensayos" style="overflow:visible">
+    ${[0, .5, 1].map(t => `<line x1="${pad}" x2="${W}" y1="${H-20-(H-40)*t}" y2="${H-20-(H-40)*t}" stroke="var(--line)"/><text x="0" y="${H-16-(H-40)*t}" font-size="9" fill="var(--muted)">${t*100}%</text>`).join("")}
+    ${list.map((e,i) => { const p = resumen(e).pPres || 0, h = (H-40)*p, x = pad + i*bw + bw*.18, last = i === list.length-1;
+      return `<rect x="${x}" y="${H-20-h}" width="${bw*.64}" height="${h}" rx="3" fill="${last ? "var(--oro)" : "var(--accent)"}" opacity="${last ? 1 : .75}"/>
+      <text x="${x+bw*.32}" y="${H-24-h}" text-anchor="middle" font-size="9.5" font-weight="700" fill="var(--ink)">${Math.round(p*100)}</text>
+      <text x="${x+bw*.32}" y="${H-6}" text-anchor="middle" font-size="9" fill="var(--muted)">${parseD(e.fecha).getDate()}/${parseD(e.fecha).getMonth()+1}</text>`; }).join("")}
+  </svg>`;
+}
+VIEWS.asistencia = () => {
+  const ps = pasadosEnsayos().slice(0,8).reverse();
+  const porVoz = DB.voces.map(v => { const ms = activos().filter(m => m.voz===v.id); if (!ms.length) return null;
+    return {v, p: ms.reduce((a,m) => a + (pctPersona(m.id) || 0), 0)/ms.length}; }).filter(Boolean).sort((a,b) => a.p - b.p);
+  const personas = activos().map(m => ({m, p: pctPersona(m.id) ?? 0})).sort((a,b) => a.p - b.p);
+  return `<button class="back" data-a="back">‹ Gestión</button><div class="sec-title"><h1>Asistencia</h1></div>
+  <div class="card"><h2>Últimos ensayos (% que vino)</h2>${ps.length ? barChart(ps) : '<p class="muted">Aún no hay listas pasadas.</p>'}</div>
+  <div class="eyebrow">Próximos ensayos</div>
+  <div class="list">${proximosEnsayos().map(e => { const r = resumen(e);
+    return `<button class="item" data-a="goAdmin" data-v="lista" data-id="${e.id}">${dateBox(e.fecha)}<div class="grow"><div class="t num">${r.si} confirman (${pct(r.pSi)})</div><div class="s num">${r.no} no van · ${r.sin} sin contestar</div></div><span class="chev">›</span></button>`; }).join("")}</div>
+  <div class="eyebrow">Ensayos pasados · confirmaron vs. vinieron</div>
+  <div class="list">${pasadosEnsayos().map(e => { const r = resumen(e);
+    return `<button class="item" data-a="goAdmin" data-v="lista" data-id="${e.id}">${dateBox(e.fecha)}<div class="grow"><div class="t num">Vinieron ${r.pres} (${pct(r.pPres)})</div><div class="s num">Habían confirmado ${r.si}</div></div><span class="chev">›</span></button>`; }).join("")}</div>
+  <div class="card"><h2>Por voz (media)</h2>${porVoz.map(x => `<div class="row small"><span style="width:96px">${esc(x.v.nombre)}</span><div class="meter" style="flex:1"><i style="width:${x.p*100}%"></i></div><b class="num" style="width:40px;text-align:right">${pct(x.p)}</b></div>`).join("")}</div>
+  <div class="card"><h2>Por persona (de menos a más)</h2>${personas.map(x => `<div class="row small spread"><span>${esc(x.m.nombre)} <span class="muted">· ${esc(voz(x.m.voz).nombre)}</span></span><b class="num ${x.p < .5 ? "chip ko" : ""}">${pct(x.p)}</b></div>`).join("")}</div>`;
+};
+VIEWS.lista = id => {
+  const e = DB.ensayos.find(x => x.id === id); if (!e) return "";
+  const lista = e.lista || {}; const r = resumen(e);
+  const grupos = DB.voces.map(v => ({v, ms: activos().filter(m => m.voz===v.id)})).filter(g => g.ms.length);
+  return `<button class="back" data-a="back">‹ Volver</button>
+  <div class="sec-title"><h1>Pasar lista</h1></div>
+  <div class="card"><div class="row">${dateBox(e.fecha)}<div class="grow"><h3>${esc(fmtLargo(e.fecha))}</h3><div class="small muted num">${r.si} confirmaron · ${e.lista ? `<b>${r.pres} presentes (${pct(r.pPres)})</b>` : "lista sin pasar"}</div></div></div>
+  ${e.lista ? "" : `<button class="btn gold" data-a="listaInit" data-id="${e.id}">Empezar con los que confirmaron</button>`}
+  <p class="note">Toca a cada persona para marcarla presente o ausente.</p></div>
+  ${grupos.map(g => `<div class="eyebrow">${esc(g.v.nombre)}</div><div class="list">${g.ms.map(m => { const on = !!lista[m.id], rr = e.resp[m.id];
+    return `<button class="item" data-a="listaToggle" data-id="${e.id}" data-m="${m.id}" aria-pressed="${on}"><div class="grow"><div class="t">${esc(m.nombre)}</div><div class="s">${rr==="si" ? "Dijo que venía" : rr==="no" ? "Dijo que no venía" : "No contestó"}</div></div>${on ? '<span class="chip ok">Presente</span>' : '<span class="chip">Ausente</span>'}</button>`; }).join("")}</div>`).join("")}`;
+};
+VIEWS.componentes = () => {
+  const pe = pendientes();
+  return `<button class="back" data-a="back">‹ Gestión</button><div class="sec-title"><h1>Componentes</h1><span class="chip num">${activos().length}</span></div>
+  ${pe.length ? `<div class="eyebrow">Altas pendientes</div><div class="list">${pe.map(m => `<div class="item"><div class="grow"><div class="t">${esc(m.nombre)}</div><div class="s">${esc(voz(m.voz).nombre)} · usuario ${esc(m.usuario || "")}</div></div><button class="btn ok sm" data-a="aprobar" data-id="${m.id}">Aceptar</button><button class="btn ghost sm" data-a="rechazar" data-id="${m.id}">✕</button></div>`).join("")}</div>` : ""}
+  ${DB.voces.map(v => { const ms = activos().filter(m => m.voz===v.id); if (!ms.length) return "";
+    return `<div class="eyebrow">${esc(v.nombre)} · ${ms.length}</div><div class="list">${ms.map(m => `<button class="item" data-a="editMiembro" data-id="${m.id}"><div class="grow"><div class="t">${esc(m.nombre)}${m.rol==="admin" ? ' <span class="chip">Admin</span>' : ""}</div><div class="s num">Asistencia ${pct(pctPersona(m.id))}</div></div><span class="chev">›</span></button>`).join("")}</div>`; }).join("")}`;
+};
+VIEWS.marchas = () => `<button class="back" data-a="back">‹ Gestión</button>
+  <div class="sec-title"><h1>Marchas</h1><button class="btn sm" style="margin-left:auto" data-a="nuevaMarcha">+ Nueva</button></div>
+  <div class="card"><h2>Importar en bloque</h2><p class="small muted" style="margin:0">Elige varios archivos MusicXML con el nombre «Título - Voz.musicxml» (por ejemplo «Cristo - Trombón 1.musicxml»). Se crean las marchas que falten y se asigna cada parte a su voz. Un archivo «Trombón» sirve a Trombón 1 y 2.</p>
+    <label class="btn gold" for="impFiles">Elegir archivos</label><input id="impFiles" type="file" accept=".musicxml,.xml" multiple hidden data-imp></div>
+  <div class="list">${DB.marchas.map(m => { const n = Object.keys(m.partes).length;
+    return `<button class="item" data-a="goAdmin" data-v="marcha" data-id="${m.id}"><div class="grow"><div class="t">${esc(m.titulo)}</div><div class="s num">${m.bpm} BPM · ${esc(m.compas)} · ${m.compases} compases</div></div><span class="chip ${n===0 ? "ko" : n < DB.voces.length ? "warn" : "ok"} num">${n}/${DB.voces.length} voces</span></button>`; }).join("")}</div>`;
+VIEWS.marcha = id => {
+  const m = marcha(id); if (!m) return "";
+  return `<button class="back" data-a="back">‹ Marchas</button>
+  <form class="card" data-f="marcha" data-id="${m.id}">
+    <div class="field"><label for="mT">Título</label><input id="mT" name="titulo" value="${esc(m.titulo)}" required></div>
+    <div class="grid2">
+      <div class="field"><label for="mB">Tempo (BPM)</label><input id="mB" name="bpm" type="number" min="30" max="220" value="${m.bpm}" required></div>
+      <div class="field"><label for="mC">Compás</label><select id="mC" name="compas">${["2/4","3/4","4/4","6/8","12/8"].map(c => `<option ${c===m.compas?"selected":""}>${c}</option>`).join("")}</select></div>
+    </div>
+    <div class="field"><label for="mN">Número de compases (contando repeticiones)</label><input id="mN" name="compases" type="number" min="1" max="999" value="${m.compases}" required></div>
+    <p class="note">Con esto la app calcula la velocidad de las partituras escaneadas: ${mmss(durSeg(m))} de duración.</p>
+    <button class="btn">Guardar datos</button>
+  </form>
+  <div class="eyebrow">Partitura de cada voz</div>
+  <div class="list">${DB.voces.map(v => { const p = m.partes[v.id];
+    return `<div class="item"><div class="grow"><div class="t">${esc(v.nombre)}</div><div class="s">${p ? (p.tipo==="xml" ? "MusicXML · modo preciso" : p.tipo==="pdf" ? "PDF · " + esc(p.nombre||"") : "Imagen · " + esc(p.nombre||"")) : "Sin partitura"}</div></div>
+      ${p ? `<button class="btn ghost sm" data-a="prevParte" data-id="${m.id}" data-v="${v.id}">Ver</button><button class="btn ghost sm" data-a="delParte" data-id="${m.id}" data-v="${v.id}" aria-label="Quitar partitura de ${esc(v.nombre)}">✕</button>`
+           : `<label class="btn sm gold" for="up-${v.id}">Subir</label><input id="up-${v.id}" type="file" accept=".pdf,.musicxml,.xml,image/*" hidden data-up="${m.id}" data-v="${v.id}">`}</div>`; }).join("")}</div>
+  <p class="note">Admite PDF escaneado, foto de la partitura (JPG/PNG) o MusicXML exportado de MuseScore.</p>
+  <button class="btn ghost block" data-a="delMarcha" data-id="${m.id}">Eliminar marcha</button>`;
+};
+VIEWS.agendaAdmin = () => `<button class="back" data-a="back">‹ Gestión</button>
+  <div class="sec-title"><h1>Ensayos y salidas</h1></div>
+  <div class="pair"><button class="btn" data-a="nuevoEnsayo">+ Ensayos</button><button class="btn gold" data-a="nuevoEvento">+ Salida</button></div>
+  <div class="eyebrow">Salidas y conciertos</div>
+  <div class="list">${DB.eventos.slice().sort((a,b) => a.fecha.localeCompare(b.fecha)).map(ev => `<button class="item" data-a="editEvento" data-id="${ev.id}">${dateBox(ev.fecha)}<div class="grow"><div class="t">${esc(ev.titulo)}</div><div class="s">${esc(ev.tipo)} · ${ev.marchas.length} marchas · ${resumen(ev).si} van</div></div>${ev.inv ? `<span class="chip">Invitados: ${esc(ev.inv)}</span>` : ""}<span class="chev">›</span></button>`).join("")}</div>
+  <div class="eyebrow">Próximos ensayos</div>
+  <div class="list">${proximosEnsayos().map(e => `<div class="item">${dateBox(e.fecha)}<div class="grow"><div class="t">${esc(e.hora)} · ${esc(e.lugar)}</div><div class="s">${resumen(e).si} confirman</div></div><button class="btn ghost sm" data-a="delEnsayo" data-id="${e.id}" aria-label="Borrar ensayo">✕</button></div>`).join("")}</div>`;
+
+/* ================= hojas (formularios emergentes) ================= */
+function sheet(html){ $("#sheetRoot").innerHTML = `<div class="sheet-bg" data-a="closeSheet" data-self="1"><div class="sheet" role="dialog" aria-modal="true"><button type="button" class="btn ghost sm sheet-x" data-a="closeSheet" aria-label="Cerrar">✕</button>${html}</div></div>`; }
+function closeSheet(){ $("#sheetRoot").innerHTML = ""; }
+function sheetMiembro(m){
+  sheet(`<h3>${esc(m.nombre)}</h3><form data-f="miembro" data-id="${m.id}" style="display:flex;flex-direction:column;gap:12px">
+    <div class="field"><label for="smV">Voz</label><select id="smV" name="voz">${vozOptions(m.voz)}</select></div>
+    <div class="field"><label for="smR">Rol</label><select id="smR" name="rol"><option value="musico" ${m.rol==="musico"?"selected":""}>Músico</option><option value="admin" ${m.rol==="admin"?"selected":""}>Administrador</option></select></div>
+    <div class="field"><label for="smP">Nueva contraseña (opcional)</label><input id="smP" name="newpass" placeholder="Déjalo vacío para no cambiarla" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+    <div class="pair"><button type="button" class="btn ghost" data-a="baja" data-id="${m.id}">Dar de baja</button><button class="btn">Guardar</button></div></form>`);
+}
+function sheetEvento(ev){
+  const isNew = !ev; ev = ev || {id:"", titulo:"", tipo:"Procesión", fecha:todayIso(), hora:"20:00", cita:"19:15", lugar:"", inv:"", marchas:[]};
+  S.evDraft = ev.marchas.slice();
+  sheet(`<h3>${isNew ? "Nueva salida" : "Editar salida"}</h3><form data-f="evento" data-id="${ev.id}" style="display:flex;flex-direction:column;gap:12px">
+    <div class="field"><label for="seT">Nombre</label><input id="seT" name="titulo" value="${esc(ev.titulo)}" required placeholder="Procesión del Encuentro"></div>
+    <div class="grid2"><div class="field"><label for="seTi">Tipo</label><select id="seTi" name="tipo">${["Procesión","Pasacalle","Concierto","Certamen","Otro"].map(t => `<option ${t===ev.tipo?"selected":""}>${t}</option>`).join("")}</select></div>
+    <div class="field"><label for="seF">Fecha</label><input id="seF" name="fecha" type="date" value="${ev.fecha}" required></div></div>
+    <div class="grid2"><div class="field"><label for="seC">Cita</label><input id="seC" name="cita" type="time" value="${ev.cita}"></div><div class="field"><label for="seH">Empieza</label><input id="seH" name="hora" type="time" value="${ev.hora}"></div></div>
+    <div class="field"><label for="seL">Lugar</label><input id="seL" name="lugar" value="${esc(ev.lugar)}"></div>
+    <div class="field"><label for="seI">Contraseña para invitados</label><input id="seI" name="inv" value="${esc(ev.inv || "")}" placeholder="Vacía = sin acceso de invitados" autocapitalize="none" spellcheck="false"></div>
+    <div class="eyebrow">Repertorio (en orden)</div><div id="evRep"></div>
+    <div class="field"><label for="seAdd">Añadir marcha</label><select id="seAdd" data-ch="evAdd"><option value="">Elige una marcha…</option>${DB.marchas.map(m => `<option value="${m.id}">${esc(m.titulo)}</option>`).join("")}</select></div>
+    <div class="pair">${isNew ? '<button type="button" class="btn ghost" data-a="closeSheet">Cancelar</button>' : `<button type="button" class="btn ghost" data-a="delEvento" data-id="${ev.id}">Eliminar</button>`}<button class="btn">Guardar</button></div></form>`);
+  drawEvRep();
+}
+function drawEvRep(){ const el = $("#evRep"); if (!el) return;
+  el.innerHTML = S.evDraft.length ? `<div class="list">${S.evDraft.map((id,i) => `<div class="item"><b class="num" style="color:var(--oro)">${i+1}</b><div class="grow t">${esc(marcha(id)?.titulo || "—")}</div>
+    <button type="button" class="btn ghost sm" data-a="evMove" data-i="${i}" data-d="-1" ${i===0?"disabled":""} aria-label="Subir">↑</button><button type="button" class="btn ghost sm" data-a="evMove" data-i="${i}" data-d="1" ${i===S.evDraft.length-1?"disabled":""} aria-label="Bajar">↓</button><button type="button" class="btn ghost sm" data-a="evDel" data-i="${i}" aria-label="Quitar">✕</button></div>`).join("")}</div>` : '<p class="muted small" style="margin:0">Aún no hay marchas.</p>'; }
+
+/* ================= acciones ================= */
+const rowMarcha = m => ({id:m.id, titulo:m.titulo, bpm:m.bpm, compas:m.compas, compases:m.compases});
+const A = {
+  tab: d => { S.tab = d.k; S.stack = []; render(); window.scrollTo(0,0); },
+  screen: d => { S.screen = d.v; render(); window.scrollTo(0,0);
+    if (d.v === "invitados"){ S.invList = null; render();
+      sb.rpc("inv_eventos").then(r => { S.invList = r.error ? [] : (r.data || []); if (S.screen === "invitados") render(); }); } },
+  logout: async () => { try { await sb.auth.signOut(); } catch(e){} S.user = null; S.stack = []; S.screen = "portada"; DB = {voces:DB.voces, miembros:[], ensayos:[], marchas:[], eventos:[], ajustes:{}}; render(); },
+  invEvento: d => { const ev = (S.invList || []).find(e => e.id === d.id); if (!ev) return;
+    sheet(`<h3>${esc(ev.titulo)}</h3><form data-f="invPass" data-id="${ev.id}" style="display:flex;flex-direction:column;gap:12px" novalidate>
+      <div class="field"><label for="ivP">Contraseña de la salida</label><input id="ivP" name="pass" required autocapitalize="none" spellcheck="false" autocomplete="off"></div>
+      <p class="err" id="formErr" role="alert" hidden></p>
+      <button class="btn block">Entrar</button>
+      <p class="note">Te la ha dado la banda para esta salida.</p></form>`); setTimeout(() => $("#ivP")?.focus(), 50); },
+  guestVoz: d => { S.guest.voz = d.v || null; render(); },
+  guestOut: () => { S.guest = null; S.screen = "portada"; DB.marchas = []; DB.eventos = []; render(); },
+  guestPlay: d => { const ev = DB.eventos.find(e => e.id === S.guest.ev), v = S.guest.voz; const list = ev.marchas.filter(id => marcha(id)?.partes[v]);
+    const want = ev.marchas[+d.i]; if (!marcha(want)?.partes[v]) { toast("Esta marcha aún no tiene tu voz"); return; }
+    Viewer.open(list, Math.max(0, list.indexOf(want)), v, ev.titulo); },
+  comprobar: async () => { try { await refresh(); if (!me()) { await A.logout(); return; } render(); if (me().estado === "pendiente") toast("Todavía pendiente de aprobación"); } catch(e){ toast("Sin conexión"); } },
+  back: () => back(),
+  open: d => go(d.v, d.id),
+  goAdmin: d => { if (!S.stack.length && S.tab !== "gestion" && d.v !== "lista") { S.tab = "gestion"; } go(d.v, d.id); },
+  seg: d => { S.seg = d.v; render(); },
+  resp: d => { const isE = d.k === "ensayo"; const x = (isE ? DB.ensayos : DB.eventos).find(y => y.id === d.id);
+    const t = isE ? "ensayo_resp" : "evento_resp", col = isE ? "ensayo_id" : "evento_id", me_ = S.user;
+    if (x.resp[me_] === d.v){ delete x.resp[me_]; run(async () => must(await sb.from(t).delete().eq(col, x.id).eq("miembro_id", me_))); }
+    else { x.resp[me_] = d.v; run(async () => must(await sb.from(t).upsert({[col]: x.id, miembro_id: me_, resp: d.v}))); }
+    render(); if (x.resp[me_]) toast(d.v === "si" ? "Apuntado: vas" : "Apuntado: no vas"); },
+  listaInit: d => { const e = DB.ensayos.find(x => x.id === d.id); e.lista = {}; const rows = [];
+    for (const m of activos()) if (e.resp[m.id] === "si"){ e.lista[m.id] = true; rows.push({ensayo_id:e.id, miembro_id:m.id}); }
+    render(); run(async () => { must(await sb.from("ensayos").update({lista_pasada:true}).eq("id", e.id)); if (rows.length) must(await sb.from("asistencia").upsert(rows)); }); },
+  listaToggle: d => { const e = DB.ensayos.find(x => x.id === d.id); const had = !!e.lista; e.lista = e.lista || {}; const on = !!e.lista[d.m];
+    if (on) delete e.lista[d.m]; else e.lista[d.m] = true; render();
+    run(async () => { if (!had) must(await sb.from("ensayos").update({lista_pasada:true}).eq("id", e.id));
+      if (on) must(await sb.from("asistencia").delete().eq("ensayo_id", e.id).eq("miembro_id", d.m));
+      else must(await sb.from("asistencia").upsert({ensayo_id:e.id, miembro_id:d.m})); }); },
+  aprobar: d => { miembro(d.id).estado = "activo"; toast("Alta aceptada"); render(); run(async () => must(await sb.from("miembros").update({estado:"activo"}).eq("id", d.id))); },
+  rechazar: d => { DB.miembros = DB.miembros.filter(m => m.id !== d.id); render(); run(async () => must(await sb.rpc("admin_eliminar_miembro", {p_id:d.id}))); },
+  editMiembro: d => sheetMiembro(miembro(d.id)),
+  baja: d => { miembro(d.id).estado = "baja"; closeSheet(); toast("Componente dado de baja"); render(); run(async () => must(await sb.from("miembros").update({estado:"baja"}).eq("id", d.id))); },
+  closeSheet: (d, el, ev) => { if (d.self && ev.target !== el) return; closeSheet(); },
+  nuevaMarcha: () => { const m = {id:newId(), titulo:"Nueva marcha", bpm:80, compas:"4/4", compases:32, partes:{}}; DB.marchas.push(m); go("marcha", m.id);
+    run(async () => must(await sb.from("marchas").insert(rowMarcha(m)))); },
+  delMarcha: d => { const m = marcha(d.id); const paths = Object.values(m.partes).map(p => p.path);
+    DB.marchas = DB.marchas.filter(x => x.id !== d.id); DB.eventos.forEach(ev => ev.marchas = ev.marchas.filter(x => x !== d.id)); back();
+    run(async () => { must(await sb.from("marchas").delete().eq("id", d.id)); for (const p of new Set(paths)) await releasePath(p); }); },
+  delParte: d => { const m = marcha(d.id), p = m.partes[d.v]; delete m.partes[d.v]; render();
+    run(async () => { must(await sb.from("partes").delete().eq("marcha_id", m.id).eq("voz", d.v)); await releasePath(p?.path); }); },
+  prevParte: d => Viewer.open([d.id], 0, d.v),
+  nuevoEnsayo: () => sheet(`<h3>Programar ensayos</h3><form data-f="ensayos" style="display:flex;flex-direction:column;gap:12px">
+    <div class="grid2"><div class="field"><label for="neF">Primer día</label><input id="neF" name="fecha" type="date" value="${proximosEnsayos().slice(-1)[0] ? (()=>{const d=parseD(proximosEnsayos().slice(-1)[0].fecha); d.setDate(d.getDate()+7); return isoDate(d);})() : todayIso()}" required></div>
+    <div class="field"><label for="neH">Hora</label><input id="neH" name="hora" type="time" value="21:00"></div></div>
+    <div class="field"><label for="neL">Lugar</label><input id="neL" name="lugar" value="Local de la banda"></div>
+    <div class="field"><label for="neN">Repetir cada semana</label><select id="neN" name="n"><option value="1">Solo ese día</option><option value="4" selected>4 semanas</option><option value="8">8 semanas</option><option value="16">16 semanas</option></select></div>
+    <div class="pair"><button type="button" class="btn ghost" data-a="closeSheet">Cancelar</button><button class="btn">Crear</button></div></form>`),
+  delEnsayo: d => { DB.ensayos = DB.ensayos.filter(e => e.id !== d.id); render(); run(async () => must(await sb.from("ensayos").delete().eq("id", d.id))); },
+  nuevoEvento: () => sheetEvento(null),
+  editEvento: d => sheetEvento(DB.eventos.find(e => e.id === d.id)),
+  delEvento: d => { DB.eventos = DB.eventos.filter(e => e.id !== d.id); closeSheet(); render(); run(async () => must(await sb.from("eventos").delete().eq("id", d.id))); },
+  evMove: d => { const i = +d.i, j = i + +d.d; [S.evDraft[i], S.evDraft[j]] = [S.evDraft[j], S.evDraft[i]]; drawEvRep(); },
+  evDel: d => { S.evDraft.splice(+d.i, 1); drawEvRep(); },
+  playOne: d => { const m = marcha(d.id); if (!m.partes[me().voz]) { toast("Aún no hay partitura de tu voz"); return; } Viewer.open([d.id], 0, me().voz); },
+  playEvent: d => { const ev = DB.eventos.find(e => e.id === d.id); const list = ev.marchas.filter(id => marcha(id)?.partes[me().voz]);
+    if (!list.length) { toast("Aún no hay partituras de tu voz"); return; }
+    const want = d.i != null ? ev.marchas[+d.i] : list[0]; const idx = Math.max(0, list.indexOf(want));
+    if (d.i != null && !marcha(want)?.partes[me().voz]) { toast("Esta marcha aún no tiene tu voz"); return; }
+    Viewer.open(list, idx, me().voz, ev.titulo); },
+  vRestart: () => Viewer.restart(), vClose: () => Viewer.close(), vPlay: () => Viewer.toggle(), vPrev: () => Viewer.step(-1), vNext: () => Viewer.step(1),
+  vTempo: d => Viewer.tempo(+d.d), vZoom: d => Viewer.zoom(+d.d), vValves: () => Viewer.valves(), vCount: () => Viewer.countToggle()
+};
+const slugUser = t => String(t || "").trim().toLowerCase();
+function formErr(t){ const e = $("#formErr"); if (e){ e.textContent = t; e.hidden = false; } else toast(t); }
+function busy(el, on){ const b = el.querySelector("button:not([type=button])"); if (!b) return; if (on){ b.dataset.t = b.textContent; b.textContent = "Un momento…"; b.disabled = true; } else { b.textContent = b.dataset.t || b.textContent; b.disabled = false; } }
+const USER_RE = /^[a-z0-9._-]{3,20}$/;
+const FORMS = {
+  registro: async (f, el) => { const usuario = slugUser(f.get("usuario")), nombre = f.get("nombre").trim(), pass = f.get("pass");
+    if (!USER_RE.test(usuario)) return formErr("El usuario necesita de 3 a 20 letras o números, sin espacios ni acentos.");
+    if (pass.length < 6) return formErr("La contraseña necesita al menos 6 caracteres.");
+    if (!nombre) return formErr("Escribe tu nombre.");
+    busy(el, true);
+    try {
+      const {data, error} = await sb.auth.signUp({email: toEmail(usuario), password: pass, options:{data:{nombre, voz:f.get("voz")}}});
+      if (error){ busy(el, false); return formErr(/registered|already/i.test(error.message) ? "Ese usuario ya existe. Prueba con otro." : "No se pudo registrar: " + error.message); }
+      if (!data.session){ busy(el, false); return formErr("Registro hecho, pero Supabase pide confirmar el correo. El administrador debe desactivar «Confirm email» (ver README)."); }
+      S.user = data.user.id; await refresh(); render(); window.scrollTo(0,0);
+    } catch(e){ busy(el, false); formErr("No se pudo registrar: " + (e.message || e)); } },
+  acceso: async (f, el) => { const usuario = slugUser(f.get("usuario")), pass = f.get("pass");
+    if (!usuario || !pass) return formErr("Escribe tu usuario y tu contraseña.");
+    busy(el, true);
+    try {
+      const {data, error} = await sb.auth.signInWithPassword({email: toEmail(usuario), password: pass});
+      if (error){ busy(el, false); return formErr(/invalid login/i.test(error.message) ? "Usuario o contraseña incorrectos." : "No se pudo entrar: " + error.message); }
+      S.user = data.user.id; await refresh();
+      if (!me()){ await sb.auth.signOut(); S.user = null; busy(el, false); return formErr("No se encuentra tu ficha. Habla con la directiva."); }
+      if (me().estado === "baja"){ await sb.auth.signOut(); S.user = null; busy(el, false); return formErr("Esta cuenta está dada de baja. Habla con la directiva."); }
+      S.tab = "inicio"; S.stack = []; render(); window.scrollTo(0,0);
+    } catch(e){ busy(el, false); formErr("No se pudo entrar: " + (e.message || e)); } },
+  invPass: async (f, el) => { busy(el, true);
+    try {
+      const r = await sb.rpc("inv_acceso", {p_evento: el.dataset.id, p_pass: (f.get("pass") || "").trim()});
+      if (r.error) throw r.error;
+      if (!r.data){ busy(el, false); return formErr("Contraseña incorrecta. Pídesela a la banda."); }
+      const ev = r.data.evento; ev.inv = ""; ev.resp = {}; ev.marchas = r.data.marchas.map(m => m.id);
+      DB.eventos = [ev]; DB.marchas = r.data.marchas;
+      S.guest = {ev: ev.id, voz: null}; S.screen = "invitado"; closeSheet(); render(); window.scrollTo(0,0);
+    } catch(e){ busy(el, false); formErr("No se pudo comprobar: " + (e.message || e)); } },
+  perfil: (f) => { const u = me(); u.nombre = f.get("nombre").trim() || u.nombre; u.voz = f.get("voz");
+    DB.ajustes[u.id] = {valves: !!f.get("valves"), count: !!f.get("count")}; toast("Perfil guardado"); render();
+    run(async () => { must(await sb.from("miembros").update({nombre:u.nombre, voz:u.voz}).eq("id", u.id)); await saveAjustes(); }); },
+  pass: async (f, el) => { const p = f.get("pass"); if (p.length < 6) return formErr("La contraseña necesita al menos 6 caracteres.");
+    busy(el, true); const {error} = await sb.auth.updateUser({password:p}); busy(el, false);
+    if (error) return formErr("No se pudo cambiar: " + error.message); el.reset(); toast("Contraseña cambiada"); },
+  miembro: (f, el) => { const m = miembro(el.dataset.id); m.voz = f.get("voz"); m.rol = f.get("rol"); const np = (f.get("newpass") || "").trim();
+    if (np && np.length < 6) return toast("La contraseña nueva necesita al menos 6 caracteres");
+    closeSheet(); render();
+    run(async () => { must(await sb.from("miembros").update({voz:m.voz, rol:m.rol}).eq("id", m.id)); if (np){ must(await sb.rpc("admin_cambiar_pass", {p_id:m.id, p_pass:np})); toast("Contraseña cambiada"); } }); },
+  marcha: (f, el) => { const m = marcha(el.dataset.id); m.titulo = f.get("titulo").trim(); m.bpm = +f.get("bpm"); m.compas = f.get("compas"); m.compases = +f.get("compases"); toast("Marcha guardada"); render();
+    run(async () => must(await sb.from("marchas").update({titulo:m.titulo, bpm:m.bpm, compas:m.compas, compases:m.compases}).eq("id", m.id))); },
+  ensayos: (f) => { const d = parseD(f.get("fecha")); const n = +f.get("n"); const rows = [];
+    for (let i = 0; i < n; i++){ const x = new Date(d); x.setDate(d.getDate() + 7*i); rows.push({id:newId(), fecha:isoDate(x), hora:f.get("hora"), lugar:f.get("lugar")}); }
+    rows.forEach(r => DB.ensayos.push({...r, resp:{}, lista:null})); closeSheet(); toast(n === 1 ? "Ensayo creado" : n + " ensayos creados"); render();
+    run(async () => must(await sb.from("ensayos").insert(rows))); },
+  evento: (f, el) => { const data = {titulo:f.get("titulo").trim(), tipo:f.get("tipo"), fecha:f.get("fecha"), hora:f.get("hora") || "20:00", cita:f.get("cita") || "19:15", lugar:f.get("lugar") || "", inv:(f.get("inv") || "").trim(), marchas:S.evDraft.slice()};
+    let ev; if (el.dataset.id){ ev = DB.eventos.find(e => e.id === el.dataset.id); Object.assign(ev, data); } else { ev = {id:newId(), resp:{}, ...data}; DB.eventos.push(ev); }
+    closeSheet(); toast("Salida guardada"); render();
+    run(async () => { const {inv, marchas, resp, ...row} = ev; must(await sb.from("eventos").upsert(row));
+      if (inv) must(await sb.from("evento_secretos").upsert({evento_id:ev.id, pass:inv})); else must(await sb.from("evento_secretos").delete().eq("evento_id", ev.id));
+      must(await sb.from("evento_marchas").delete().eq("evento_id", ev.id));
+      if (marchas.length) must(await sb.from("evento_marchas").insert(marchas.map((mid, i) => ({evento_id:ev.id, marcha_id:mid, orden:i})))); }); }
+};
+document.addEventListener("click", e => { const el = e.target.closest("[data-a]"); if (!el || el.disabled) return; const f = A[el.dataset.a]; if (f) f(el.dataset, el, e); });
+document.addEventListener("submit", e => { e.preventDefault(); const f = FORMS[e.target.dataset.f]; if (f) f(new FormData(e.target), e.target); });
+
+/* ---------- subir partituras (una a una o en bloque) ---------- */
+const MIME = {xml:"application/xml", pdf:"application/pdf"};
+const tipoDe = file => { const n = file.name.toLowerCase(); return n.endsWith(".pdf") ? "pdf" : (n.endsWith(".xml") || n.endsWith(".musicxml")) ? "xml" : file.type.startsWith("image/") ? "img" : null; };
+async function subirParte(m, vozId, file, tipo, text){ // sube el archivo y lo asigna a la voz de la marcha
+  const path = newId() + "/" + safeName(file.name); const body = tipo === "xml" ? new Blob([text ?? await file.text()], {type:MIME.xml}) : file;
+  must(await sb.storage.from("partituras").upload(path, body, {contentType: MIME[tipo] || file.type || "application/octet-stream"}));
+  must(await sb.from("partes").upsert({marcha_id:m.id, voz:vozId, tipo, path, nombre:file.name}));
+  const old = m.partes[vozId]; m.partes[vozId] = {tipo, path, nombre:file.name};
+  files.put("p:" + path, tipo === "xml" ? (text ?? await file.text()) : file);
+  if (old && old.path !== path) await releasePath(old.path);
+}
+function parseFileName(fn){ const base = fn.replace(/\.(musicxml|xml)$/i, ""); const i = base.lastIndexOf(" - ");
+  return i < 0 ? {titulo:base.trim(), parte:""} : {titulo:base.slice(0, i).trim(), parte:base.slice(i + 3).trim()}; }
+function vocesDeParte(parte){ const s = slug(parte); if (!s) return [];
+  if (s === "trombon") return ["trombon-1", "trombon-2"].filter(id => DB.voces.some(v => v.id === id)); // una sola parte = sirve a los dos
+  const v = DB.voces.find(v => slug(v.nombre) === s); return v ? [v.id] : []; }
+function expandRepeats(ms){ // nº de compases tocados contando repeticiones y casillas 1ª/2ª
+  const meta = ms.map(m => ({fw: !!m.querySelector('barline > repeat[direction="forward"]'), bw: !!m.querySelector('barline > repeat[direction="backward"]'),
+    en: [...m.querySelectorAll("barline > ending")].map(e => ({type:e.getAttribute("type"), nums:(e.getAttribute("number") || "").split(/[,\s]+/).filter(Boolean).map(Number)}))}));
+  let i = 0, start = 0, pass = 1, count = 0, skipping = false, guard = 0;
+  while (i < ms.length && guard++ < 5000){ const mt = meta[i];
+    if (mt.fw) start = i;
+    const st = mt.en.find(e => e.type === "start"); if (st) skipping = !st.nums.includes(pass);
+    if (!skipping) count++;
+    const stop = mt.en.find(e => e.type === "stop" || e.type === "discontinue");
+    if (mt.bw && !skipping){ if (pass === 1){ pass = 2; i = start; skipping = false; continue; } pass = 1; start = i + 1; }
+    if (stop) skipping = false;
+    i++; }
+  return count; }
+function infoXml(text){ const doc = new DOMParser().parseFromString(text, "application/xml"); if (doc.querySelector("parsererror")) return null;
+  const snd = doc.querySelector("sound[tempo]"); const bpm = snd ? Math.round(+snd.getAttribute("tempo")) : null;
+  const t = doc.querySelector("time"); const compas = t ? t.querySelector("beats").textContent.trim() + "/" + t.querySelector("beat-type").textContent.trim() : "4/4";
+  const part = doc.querySelector("part"); const ms = part ? [...part.children].filter(n => n.tagName === "measure") : [];
+  return {bpm: bpm && bpm >= 30 && bpm <= 220 ? bpm : null, compas: ["2/4","3/4","4/4","6/8","12/8"].includes(compas) ? compas : "4/4", compases: Math.max(1, Math.min(999, expandRepeats(ms)))}; }
+async function importar(list){
+  const fl = [...list].filter(f => /\.(musicxml|xml)$/i.test(f.name)).sort((a, b) => a.name.localeCompare(b.name, "es"));
+  if (!fl.length){ toast("Elige archivos .musicxml"); return; }
+  sheet(`<h3>Importando ${fl.length} partituras</h3><p class="small muted" style="margin:0">No cierres esta pantalla hasta que acabe.</p><div class="meter"><i id="impBar" style="width:0%"></i></div><div id="impLog" class="small" style="max-height:40vh;overflow:auto"></div>`);
+  const log = t => { const l = $("#impLog"); if (l) l.insertAdjacentHTML("beforeend", `<div>${t}</div>`); };
+  let ok = 0, nuevas = 0; const sinBpm = new Set(), fallos = [];
+  for (let k = 0; k < fl.length; k++){ const file = fl[k];
+    try {
+      const {titulo, parte} = parseFileName(file.name); const vids = vocesDeParte(parte);
+      if (!titulo || !vids.length){ fallos.push(file.name + " · voz «" + parte + "» no reconocida"); continue; }
+      const text = await file.text(); const info = infoXml(text); if (!info){ fallos.push(file.name + " · XML no válido"); continue; }
+      let m = DB.marchas.find(x => slug(x.titulo) === slug(titulo));
+      if (!m){ m = {id:newId(), titulo, bpm:info.bpm || 80, compas:info.compas, compases:info.compases, partes:{}, _sinBpm:!info.bpm};
+        must(await sb.from("marchas").insert(rowMarcha(m))); DB.marchas.push(m); nuevas++; }
+      else if (m._sinBpm && info.bpm){ m.bpm = info.bpm; m._sinBpm = false; must(await sb.from("marchas").update({bpm:m.bpm}).eq("id", m.id)); }
+      if (m._sinBpm) sinBpm.add(m.titulo);
+      const path = newId() + "/" + safeName(file.name);
+      must(await sb.storage.from("partituras").upload(path, new Blob([text], {type:MIME.xml}), {contentType:MIME.xml}));
+      for (const vid of vids){ const old = m.partes[vid];
+        must(await sb.from("partes").upsert({marcha_id:m.id, voz:vid, tipo:"xml", path, nombre:file.name})); m.partes[vid] = {tipo:"xml", path, nombre:file.name};
+        if (old && old.path !== path) await releasePath(old.path); }
+      files.put("p:" + path, text); ok++;
+      log("✓ " + esc(titulo) + " · " + esc(vids.map(v => voz(v).nombre).join(" + ")));
+    } catch(e){ fallos.push(file.name + " · " + (e.message || e)); log("✕ " + esc(file.name) + " · " + esc(e.message || e)); }
+    const b = $("#impBar"); if (b) b.style.width = Math.round((k + 1) / fl.length * 100) + "%";
+  }
+  const box = $(".sheet"); if (box) box.insertAdjacentHTML("beforeend", `<p><b>${ok} partituras subidas</b>${nuevas ? ` · ${nuevas} marchas nuevas` : ""}.</p>
+    ${sinBpm.size ? `<p class="note">Sin tempo en el archivo (pon el BPM a mano): ${[...sinBpm].map(esc).join(", ")}.</p>` : ""}
+    ${fallos.length ? `<p class="note">No se pudieron subir:<br>${fallos.map(esc).join("<br>")}</p>` : ""}
+    <button class="btn block" data-a="closeSheet">Cerrar</button>`);
+  render();
+}
+document.addEventListener("change", async e => {
+  const t = e.target;
+  if (t.dataset.ch === "evAdd" && t.value){ S.evDraft.push(t.value); t.value = ""; drawEvRep(); return; }
+  if (t.dataset.imp !== undefined && t.files.length){ const fl = [...t.files]; t.value = ""; await importar(fl); return; }
+  if (t.dataset.up && t.files[0]){ const file = t.files[0], m = marcha(t.dataset.up), tipo = tipoDe(file);
+    if (!tipo){ toast("Formato no admitido: usa PDF, foto o MusicXML"); return; }
+    t.value = ""; toast("Subiendo…");
+    try { await subirParte(m, t.dataset.v, file, tipo); toast("Partitura subida"); } catch(err){ toast("No se pudo subir: " + (err.message || err)); }
+    render(); }
+});
+document.addEventListener("visibilitychange", () => { // al volver a la app, se actualizan los datos
+  if (document.hidden || !S.user || !$("#viewer").hidden || $("#sheetRoot").innerHTML || document.activeElement?.matches("input,select,textarea")) return;
+  refresh().then(render).catch(() => {}); });
+
+/* ================= pistones: tabla de digitación (instrumento en Si♭, nota escrita) ================= */
+const VALVES = {54:"123",55:"13",56:"23",57:"12",58:"1",59:"2",60:"0",61:"123",62:"13",63:"23",64:"12",65:"1",66:"2",67:"0",68:"23",69:"12",70:"1",71:"2",72:"0",73:"12",74:"1",75:"2",76:"0",77:"1",78:"2",79:"0",80:"23",81:"12",82:"1",83:"2",84:"0"};
+const SEMI = {C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const F_OFF = {"trombon-1":12, "trombon-2":12}; // clave de fa: octava arriba en digitación de Do (comprobado con las digitaciones de la banda); resto, tono + octava (Si♭)
+function addValves(xml, fOff = 14){
+  const doc = new DOMParser().parseFromString(xml, "application/xml");
+  for (const part of doc.querySelectorAll("part")){
+    let clef = "G";
+    for (const measure of part.querySelectorAll("measure")){
+      for (const node of measure.children){
+        if (node.tagName === "attributes"){ const s = node.querySelector("clef > sign"); if (s) clef = s.textContent.trim(); continue; }
+        if (node.tagName !== "note") continue;
+        const p = node.querySelector("pitch"); if (!p || node.querySelector("chord") || node.querySelector("grace")) continue;
+        const tie = [...node.querySelectorAll("tie")].some(t => t.getAttribute("type") === "stop"); if (tie) continue;
+        let midi = SEMI[p.querySelector("step").textContent.trim()] + (+(p.querySelector("alter")?.textContent || 0)) + (+p.querySelector("octave").textContent + 1) * 12;
+        if (clef === "F") midi += fOff; // clave de fa en sonido real -> nota equivalente de la tabla
+        const txt = VALVES[midi]; if (txt == null) continue;
+        node.querySelectorAll("lyric").forEach(l => l.remove());
+        const ly = doc.createElement("lyric"); ly.setAttribute("number", "1");
+        const sy = doc.createElement("syllabic"); sy.textContent = "single"; const tx = doc.createElement("text"); tx.textContent = txt;
+        ly.append(sy, tx);
+        const after = node.querySelector("play, listen"); after ? node.insertBefore(ly, after) : node.appendChild(ly);
+      }
+    }
+  }
+  return new XMLSerializer().serializeToString(doc);
+}
+
+/* ================= visor de partituras ================= */
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = () => rej(new Error("No se pudo cargar " + src)); document.head.appendChild(s); }); }
+let osmdLib = null, pdfLib = null;
+async function getOSMD(){ if (!osmdLib){ await loadScript("https://cdn.jsdelivr.net/npm/opensheetmusicdisplay@1.9.2/build/opensheetmusicdisplay.min.js"); osmdLib = window.opensheetmusicdisplay; } return osmdLib; }
+async function getPDF(){ if (!pdfLib){ pdfLib = await import(new URL("lib/pdf.min.mjs", location.href).href); pdfLib.GlobalWorkerOptions.workerSrc = new URL("lib/pdf.worker.min.mjs", location.href).href; } return pdfLib; }
+let audioCtx = null;
+function click(t, strong){ try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.frequency.value = strong ? 1500 : 1000; g.gain.setValueAtTime(.0001, audioCtx.currentTime + t); g.gain.exponentialRampToValueAtTime(.5, audioCtx.currentTime + t + .005); g.gain.exponentialRampToValueAtTime(.0001, audioCtx.currentTime + t + .08);
+  o.connect(g).connect(audioCtx.destination); o.start(audioCtx.currentTime + t); o.stop(audioCtx.currentTime + t + .1); } catch(e){} }
+
+const Viewer = {
+  list:[], i:0, vozId:null, ctx:"", m:null, mode:null, osmd:null, bpm:84, playing:false, timer:null, raf:null, zoomV:1, scanZoom:1, valvesOn:false, countOn:true, wake:null, urls:[], token:0,
+  async open(list, i, vozId, ctx){
+    const aj = DB.ajustes[S.user || "invitado"] || {}; this.valvesOn = !!aj.valves; this.countOn = aj.count !== false;
+    this.list = list; this.i = i; this.vozId = vozId; this.ctx = ctx || "";
+    $("#viewer").hidden = false; document.body.style.overflow = "hidden"; await this.load();
+  },
+  close(){ this.stop(); $("#viewer").hidden = true; document.body.style.overflow = ""; $("#vwPaper").innerHTML = ""; this.urls.forEach(u => URL.revokeObjectURL(u)); this.urls = []; this.osmd = null; },
+  async load(){
+    this.stop(); const tok = ++this.token;
+    const m = this.m = marcha(this.list[this.i]); const p = m.partes[this.vozId]; const v = voz(this.vozId);
+    this.bpm = m.bpm; $("#vwBpm").textContent = this.bpm;
+    $("#vwTitle").textContent = m.titulo;
+    $("#vwSub").textContent = v.nombre + (this.list.length > 1 ? ` · ${this.i+1} de ${this.list.length}` : "") + (this.ctx ? " · " + this.ctx : "");
+    $("#vwValves").setAttribute("aria-pressed", this.valvesOn); $("#vwValves").hidden = !(v.dig === "pistones" && p.tipo === "xml");
+    $("#vwCount").setAttribute("aria-pressed", this.countOn);
+    const paper = $("#vwPaper"); paper.className = "vw-paper"; paper.style.maxWidth = ""; paper.innerHTML = '<div class="vw-msg">Cargando partitura…</div>';
+    $("#vwScroll").scrollTop = 0; this.setProg(0);
+    this.mode = p.tipo === "xml" ? "xml" : "scan"; $("#vwSub").textContent += this.mode === "xml" ? " · modo preciso" : " · escaneada"; $("#vwGuide").hidden = this.mode !== "scan";
+    try {
+      if (p.tipo === "xml"){
+        let xml = await getFile(p);
+        if (!xml) throw new Error("No se encuentra el archivo de la partitura.");
+        if (this.valvesOn && v.dig === "pistones") xml = addValves(xml, F_OFF[v.id] ?? 14);
+        const lib = await getOSMD(); if (tok !== this.token) return;
+        paper.innerHTML = '<div class="osmd" id="osmdBox"></div>';
+        const osmd = new lib.OpenSheetMusicDisplay($("#osmdBox"), {autoResize:true, backend:"svg", drawTitle:false, drawSubtitle:false, drawComposer:false, drawLyricist:false, drawCredits:false, drawPartNames:false, drawPartAbbreviations:false, autoBeam:true, drawMeasureNumbers:true, measureNumberInterval:1, followCursor:false, cursorsOptions:[{type:0, color:"#c9962f", alpha:.45, follow:false}]});
+        await osmd.load(xml); if (tok !== this.token) return;
+        try { osmd.EngravingRules.LyricsHeight = 2.6; } catch(e){}
+        osmd.zoom = this.zoomV; osmd.render(); osmd.cursor.show(); this.osmd = osmd; this.updateBar();
+      } else {
+        paper.classList.add("scan"); const src = null; const blob = await getFile(p);
+        if (!blob) throw new Error("No se encuentra el archivo de la partitura.");
+        paper.style.maxWidth = (760 * this.scanZoom) + "px";
+        if (p.tipo === "pdf"){
+          const lib = await getPDF(); const pdf = await lib.getDocument({data: new Uint8Array(await blob.arrayBuffer())}).promise; if (tok !== this.token) return;
+          paper.innerHTML = "";
+          for (let n = 1; n <= pdf.numPages; n++){ const page = await pdf.getPage(n); const vp = page.getViewport({scale: 2}); const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height; paper.appendChild(c); await page.render({canvasContext: c.getContext("2d"), viewport: vp}).promise; if (tok !== this.token) return; }
+        } else {
+          const url = src || URL.createObjectURL(blob); if (!src) this.urls.push(url);
+          paper.innerHTML = `<img src="${esc(url)}" alt="Partitura escaneada de ${esc(m.titulo)}">`;
+          await new Promise(r => { const im = paper.querySelector("img"); if (im.complete) r(); else { im.onload = r; im.onerror = r; } });
+        }
+        const sc = $("#vwScroll"); sc.scrollTop = this.scanStart(); $("#vwBar").textContent = `${mmss(durSeg(m))} a ${m.bpm} BPM`;
+      }
+    } catch(err){ if (tok !== this.token) return; paper.className = "vw-paper"; paper.innerHTML = `<div class="vw-msg"><b>No se pudo abrir la partitura.</b><br>${esc(err.message || err)}<br><br>Comprueba la conexión a internet e inténtalo de nuevo.</div>`; }
+  },
+  scanY(f){ const paper = $("#vwPaper"), sc = $("#vwScroll"), cs = getComputedStyle(paper); const pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+    return paper.offsetTop + pt + (paper.offsetHeight - pt - pb) * f - sc.clientHeight * .30; },
+  scanStart(){ return Math.max(0, this.scanY(.11)); }, // salta el título de la hoja
+  scanEnd(){ return this.scanY(.92); },
+  secPerWhole(){ return 60 / this.bpm / beatWhole(this.m.compas); },
+  stepWhole(){ let min = Infinity; try { for (const ve of this.osmd.cursor.Iterator.CurrentVoiceEntries || []) for (const n of ve.Notes) { const v = n.Length.RealValue; if (v > 0 && v < min) min = v; } } catch(e){} return isFinite(min) ? min : .25; },
+  updateBar(){ try { const it = this.osmd.cursor.Iterator; const n = (it.CurrentMeasureIndex ?? 0) + 1; $("#vwBar").textContent = "Compás " + n + " de " + this.osmd.Sheet.SourceMeasures.length; this.setProg(n / this.osmd.Sheet.SourceMeasures.length); } catch(e){} },
+  setProg(f){ $("#vwProg").style.width = Math.max(0, Math.min(1, f)) * 100 + "%"; },
+  follow(){ try { const el = this.osmd.cursor.cursorElement, sc = $("#vwScroll"); const r = el.getBoundingClientRect(), c = sc.getBoundingClientRect();
+    const delta = r.top - c.top - sc.clientHeight * .28; if (Math.abs(delta) > 24) sc.scrollBy({top: delta, behavior: "smooth"}); } catch(e){} },
+  async toggle(){ if (this.playing) this.stop(); else await this.play(); },
+  async play(){
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume?.(); } catch(e){} // desbloquea el audio dentro del toque
+    if (this.mode === "xml" && !this.osmd) return;
+    if (this.mode === "xml" && this.osmd.cursor.Iterator.EndReached){ this.osmd.cursor.reset(); }
+    this.playing = true; $("#vwPlay").textContent = "⏸"; $("#vwPlay").setAttribute("aria-label", "Pausar");
+    try { this.wake = await navigator.wakeLock?.request("screen"); } catch(e){}
+    if (this.countOn){ const beats = beatsPerBar(this.m.compas), spb = 60 / this.bpm; const box = document.createElement("div"); box.className = "countin"; $("#viewer").appendChild(box);
+      for (let b = 0; b < beats; b++){ click(0, b === 0); box.textContent = b + 1; await new Promise(r => setTimeout(r, spb * 1000)); if (!this.playing){ box.remove(); return; } }
+      box.remove(); }
+    if (this.mode === "xml"){ this.follow(); this.nextAt = performance.now() + this.stepWhole() * this.secPerWhole() * 1000; this.timer = setTimeout(() => this.tick(), this.nextAt - performance.now()); }
+    else { const sc = $("#vwScroll"); let last = performance.now(); this.pos = sc.scrollTop;
+      const loop = now => { if (!this.playing) return; const dt = (now - last) / 1000; last = now;
+        if (Math.abs(sc.scrollTop - this.pos) > 3) this.pos = sc.scrollTop; // el músico ha movido la partitura a mano
+        const s = this.scanStart(), e = this.scanEnd(); const speed = (e - s) / (durSeg(this.m) * this.m.bpm / this.bpm);
+        this.pos += speed * dt; sc.scrollTop = this.pos; this.setProg((this.pos - s) / (e - s));
+        if (this.pos >= e){ this.stop(); this.finish(); return; } this.raf = requestAnimationFrame(loop); };
+      this.raf = requestAnimationFrame(loop); }
+  },
+  tick(){ if (!this.playing) return; const c = this.osmd.cursor; c.next();
+    if (c.Iterator.EndReached){ this.stop(); this.finish(); return; }
+    this.follow(); this.updateBar();
+    this.nextAt += this.stepWhole() * this.secPerWhole() * 1000; this.timer = setTimeout(() => this.tick(), Math.max(0, this.nextAt - performance.now())); },
+  finish(){ $("#vwBar").textContent = this.i < this.list.length - 1 ? "Fin · toca ⏭ para la siguiente" : "Fin de la marcha"; this.setProg(1); try { this.osmd?.cursor.reset(); } catch(e){} },
+  stop(){ this.playing = false; clearTimeout(this.timer); cancelAnimationFrame(this.raf); $("#vwPlay").textContent = "▶"; $("#vwPlay").setAttribute("aria-label", "Empezar"); try { this.wake?.release(); } catch(e){} this.wake = null; },
+  restart(){ this.stop(); if (this.mode === "xml"){ try { this.osmd.cursor.reset(); this.updateBar(); this.follow(); } catch(e){} } else { $("#vwScroll").scrollTop = this.scanStart(); this.setProg(0); } },
+  step(d){ const j = this.i + d; if (j < 0 || j >= this.list.length){ toast(d > 0 ? "Es la última marcha" : "Es la primera marcha"); return; } this.i = j; this.load(); },
+  tempo(d){ this.bpm = Math.max(30, Math.min(220, this.bpm + d)); $("#vwBpm").textContent = this.bpm; },
+  zoom(d){ if (this.mode === "xml" && this.osmd){ this.zoomV = Math.max(.6, Math.min(2.2, this.zoomV + d * .15)); this.osmd.zoom = this.zoomV; this.osmd.render(); try { this.osmd.cursor.update(); } catch(e){} }
+    else { this.scanZoom = Math.max(.6, Math.min(2.4, this.scanZoom + d * .2)); $("#vwPaper").style.maxWidth = (760 * this.scanZoom) + "px"; } },
+  valves(){ this.valvesOn = !this.valvesOn; DB.ajustes[S.user || "invitado"] = {...(DB.ajustes[S.user || "invitado"] || {}), valves: this.valvesOn}; saveAjustes(); this.load(); },
+  countToggle(){ this.countOn = !this.countOn; $("#vwCount").setAttribute("aria-pressed", this.countOn); DB.ajustes[S.user || "invitado"] = {...(DB.ajustes[S.user || "invitado"] || {}), count: this.countOn}; saveAjustes(); }
+};
+document.addEventListener("keydown", e => { if ($("#viewer").hidden) { if (e.key === "Escape") closeSheet(); return; }
+  if (e.key === " "){ e.preventDefault(); Viewer.toggle(); } else if (e.key === "Escape") Viewer.close(); else if (e.key === "ArrowRight") Viewer.step(1); else if (e.key === "ArrowLeft") Viewer.step(-1); });
+
+/* ================= arranque ================= */
+async function boot(){
+  $("#main").innerHTML = '<div class="empty" style="margin-top:40px">Cargando…</div>';
+  try {
+    await loadVoces();
+    const {data:{session}} = await sb.auth.getSession();
+    if (session){ S.user = session.user.id; await refresh(); if (!me() || me().estado === "baja"){ await sb.auth.signOut(); S.user = null; } }
+  } catch(e){ console.error(e); $("#main").innerHTML = '<div class="card"><h3>No se puede conectar</h3><p>Comprueba tu conexión e inténtalo de nuevo.</p><button class="btn" onclick="location.reload()">Reintentar</button></div>'; return; }
+  render();
+}
+boot();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
