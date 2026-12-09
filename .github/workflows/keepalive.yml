@@ -1,0 +1,30 @@
+name: Keep-alive Supabase
+
+# Una llamada diaria a la base de datos evita que el plan gratuito de Supabase
+# pause el proyecto por inactividad (se pausa tras 7 días sin actividad).
+on:
+  schedule:
+    - cron: "23 5 * * *"   # todos los días, 05:23 UTC
+  workflow_dispatch: {}     # también se puede lanzar a mano desde la pestaña Actions
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping a Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_ANON_KEY:-}" ]; then
+            echo "Faltan los secretos SUPABASE_URL y SUPABASE_ANON_KEY en Settings > Secrets and variables > Actions"
+            exit 1
+          fi
+          code=$(curl -sS -o resp.json -w "%{http_code}" -X POST \
+            "$SUPABASE_URL/rest/v1/rpc/keepalive_ping" \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{}')
+          echo "HTTP $code"; cat resp.json; echo
+          [ "$code" = "200" ]
