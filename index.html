@@ -305,6 +305,7 @@ async function refresh(){
   DB = {voces, miembros:miembros.map(m => ({id:m.id, nombre:m.nombre, usuario:m.usuario, voz:m.voz, rol:m.rol, estado:m.estado})), ensayos:es, marchas:ms, eventos:evs, ajustes:aj};
   if (S.user && me()?.rol === "admin" && me()?.estado === "activo"){ // contraseñas de invitados (solo admins)
     try { for (const s of must(await sb.from("evento_secretos").select("*"))) { const ev = evPorId[s.evento_id]; if (ev) ev.inv = s.pass; } } catch(e){}
+    try { const cm = {}; for (const c of must(await sb.from("miembros_contacto").select("*"))) cm[c.id] = c.email; for (const m of DB.miembros) m.email = cm[m.id] || ""; } catch(e){}
   }
 }
 async function run(fn){ try { await fn(); } catch(e){ console.error(e); toast("No se pudo guardar: " + (e.message || e)); try { await refresh(); render(); } catch(_){} } }
@@ -444,6 +445,7 @@ ANON.registro = () => `<button class="back" data-a="screen" data-v="portada">‹
     <div class="field"><label for="rUser">Usuario</label><input id="rUser" name="usuario" required minlength="3" maxlength="20" pattern="[A-Za-z0-9._\\-]+" title="Solo letras, números, punto, guion o guion bajo, sin espacios" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
     <div class="field"><label for="rPass">Contraseña</label><input id="rPass" name="pass" type="password" minlength="6" required autocomplete="new-password"></div>
     <div class="field"><label for="rNombre">Nombre</label><input id="rNombre" name="nombre" required autocomplete="name"></div>
+    <div class="field"><label for="rMail">Correo electrónico</label><input id="rMail" name="correo" type="email" required autocomplete="email" autocapitalize="none" spellcheck="false"></div>
     <div class="field"><label for="rVoz">Instrumento o voz</label><select id="rVoz" name="voz">${DB.voces.map(v => `<option value="${v.id}">${esc(v.nombre)}</option>`).join("")}</select></div>
     <p class="err" id="formErr" role="alert" hidden></p>
     <p class="note">La contraseña necesita al menos 6 caracteres. Un administrador revisará tu alta y, cuando te acepte, verás las partituras de tu voz.</p>
@@ -687,7 +689,7 @@ VIEWS.agendaAdmin = () => `<button class="back" data-a="back">‹ Gestión</butt
 function sheet(html){ $("#sheetRoot").innerHTML = `<div class="sheet-bg" data-a="closeSheet" data-self="1"><div class="sheet" role="dialog" aria-modal="true"><button type="button" class="btn ghost sm sheet-x" data-a="closeSheet" aria-label="Cerrar">✕</button>${html}</div></div>`; }
 function closeSheet(){ $("#sheetRoot").innerHTML = ""; }
 function sheetMiembro(m){
-  sheet(`<h3>${esc(m.nombre)}</h3><form data-f="miembro" data-id="${m.id}" style="display:flex;flex-direction:column;gap:12px">
+  sheet(`<h3>${esc(m.nombre)}</h3>${m.email ? `<p class="small muted" style="margin:0 0 8px">✉ ${esc(m.email)}</p>` : ""}<form data-f="miembro" data-id="${m.id}" style="display:flex;flex-direction:column;gap:12px">
     <div class="field"><label for="smV">Voz</label><select id="smV" name="voz">${vozOptions(m.voz)}</select></div>
     <div class="field"><label for="smR">Rol</label><select id="smR" name="rol"><option value="musico" ${m.rol==="musico"?"selected":""}>Músico</option><option value="admin" ${m.rol==="admin"?"selected":""}>Administrador</option></select></div>
     <div class="field"><label for="smP">Nueva contraseña (opcional)</label><input id="smP" name="newpass" placeholder="Déjalo vacío para no cambiarla" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
@@ -788,13 +790,14 @@ function formErr(t){ const e = $("#formErr"); if (e){ e.textContent = t; e.hidde
 function busy(el, on){ const b = el.querySelector("button:not([type=button])"); if (!b) return; if (on){ b.dataset.t = b.textContent; b.textContent = "Un momento…"; b.disabled = true; } else { b.textContent = b.dataset.t || b.textContent; b.disabled = false; } }
 const USER_RE = /^[a-z0-9._-]{3,20}$/;
 const FORMS = {
-  registro: async (f, el) => { const usuario = slugUser(f.get("usuario")), nombre = f.get("nombre").trim(), pass = f.get("pass");
+  registro: async (f, el) => { const usuario = slugUser(f.get("usuario")), nombre = f.get("nombre").trim(), pass = f.get("pass"), correo = (f.get("correo") || "").trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) return formErr("Escribe un correo electrónico válido.");
     if (!USER_RE.test(usuario)) return formErr("El usuario necesita de 3 a 20 letras o números, sin espacios ni acentos.");
     if (pass.length < 6) return formErr("La contraseña necesita al menos 6 caracteres.");
     if (!nombre) return formErr("Escribe tu nombre.");
     busy(el, true);
     try {
-      const {data, error} = await sb.auth.signUp({email: toEmail(usuario), password: pass, options:{data:{nombre, voz:f.get("voz")}}});
+      const {data, error} = await sb.auth.signUp({email: toEmail(usuario), password: pass, options:{data:{nombre, voz:f.get("voz"), correo}}});
       if (error){ busy(el, false); return formErr(/registered|already/i.test(error.message) ? "Ese usuario ya existe. Prueba con otro." : "No se pudo registrar: " + error.message); }
       if (!data.session){ busy(el, false); return formErr("Registro hecho, pero Supabase pide confirmar el correo. El administrador debe desactivar «Confirm email» (ver README)."); }
       S.user = data.user.id; await refresh(); render(); window.scrollTo(0,0);
