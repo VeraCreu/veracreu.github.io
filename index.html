@@ -133,6 +133,25 @@ details.grp>.list{padding:0 8px 8px}
 .role .ico svg{width:30px;height:30px}
 .role.main{background:linear-gradient(135deg,color-mix(in srgb,var(--oro) 22%,var(--surface)),var(--surface) 60%);border-color:color-mix(in srgb,var(--oro) 45%,var(--line))}
 .role.main .ico{background:var(--oro);color:#2a1030}
+.role.big{position:relative;overflow:hidden;padding:18px 16px;border-radius:20px;gap:16px;box-shadow:0 6px 18px -8px rgba(40,10,50,.35);border:1px solid transparent}
+.role.big .ico{width:58px;height:58px;border-radius:18px}
+.role.big .ico svg{width:30px;height:30px}
+.role.big .t{font-size:19px;font-family:var(--display);letter-spacing:.03em}
+.role.big .chev{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:22px;line-height:1;padding-bottom:3px}
+.role.big.p1{background:linear-gradient(135deg,#6d3277,#3a1442);color:#fff;border-color:#8a4f94}
+.role.big.p1 .t{color:#fff}.role.big.p1 .s{color:#e6d3ea}
+.role.big.p1 .ico{background:linear-gradient(135deg,#f0cf86,#b5852a);color:#2a1030;box-shadow:0 0 0 4px rgba(240,207,134,.22)}
+.role.big.p1 .chev{background:rgba(255,255,255,.16);color:#fff}
+.role.big.p2{background:linear-gradient(135deg,#fff7e0,#f3dfa6);border-color:#d6aa52;color:#3a2a08}
+.role.big.p2 .t{color:#3a1442}.role.big.p2 .s{color:#6a5320}
+.role.big.p2 .ico{background:#4b1e52;color:#f0cf86}
+.role.big.p2 .chev{background:rgba(75,30,82,.12);color:#4b1e52}
+.role.big.p3{background:var(--surface);border:1.5px dashed color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:none}
+.role.big.p3 .ico{background:color-mix(in srgb,var(--brand) 14%,var(--surface));color:var(--accent)}
+.role.big.p3 .chev{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.role.big .grow{flex:1;min-width:0}
+.role.big:hover{transform:translateY(-2px)}
+.role.big:active{transform:scale(.985)}
 .role .t{font-weight:700;font-size:17px}.role .s{font-size:13.5px;color:var(--muted)}
 .ens{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
 .bigdate{width:66px;border-radius:16px;overflow:hidden;text-align:center;background:var(--surface);border:1px solid var(--line);line-height:1.05;flex:none}
@@ -432,9 +451,9 @@ ANON.portada = () => `<div class="fade-in" style="display:flex;flex-direction:co
     <div class="title">VERA CREU</div>
     <span class="kicker">Cornetas y tambores · Oliva</span>
   </section>
-  <button class="role main" data-a="screen" data-v="acceso"><span class="ico">${IC.perfil}</span><span class="grow"><span class="t" style="display:block">Iniciar sesión</span><span class="s">Entra con tu usuario y contraseña</span></span><span class="chev">›</span></button>
-  <button class="role" data-a="screen" data-v="registro"><span class="ico">${INSTR.Metales}</span><span class="grow"><span class="t" style="display:block">Registrarse</span><span class="s">Eres de la banda y aún no tienes cuenta</span></span><span class="chev">›</span></button>
-  <button class="role" data-a="screen" data-v="invitados"><span class="ico">${IC.agenda}</span><span class="grow"><span class="t" style="display:block">Invitados</span><span class="s">Músicos contratados para una salida</span></span><span class="chev">›</span></button>
+  <button class="role big p1" data-a="screen" data-v="acceso"><span class="ico">${IC.perfil}</span><span class="grow"><span class="t" style="display:block">Iniciar sesión</span><span class="s">Entra con tu usuario y contraseña</span></span><span class="chev">›</span></button>
+  <button class="role big p2" data-a="screen" data-v="registro"><span class="ico">${INSTR.Metales}</span><span class="grow"><span class="t" style="display:block">Registrarse</span><span class="s">Eres de la banda y aún no tienes cuenta</span></span><span class="chev">›</span></button>
+  <button class="role big p3" data-a="screen" data-v="invitados"><span class="ico">${IC.agenda}</span><span class="grow"><span class="t" style="display:block">Invitados</span><span class="s">Músicos contratados para una salida</span></span><span class="chev">›</span></button>
   </div>`;
 ANON.acceso = () => `<button class="back" data-a="screen" data-v="portada">‹ Volver</button>
   <div class="sec-title"><h1>Iniciar sesión</h1></div>
