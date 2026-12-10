@@ -73,6 +73,15 @@ main{flex:1;padding:16px 16px calc(96px + env(safe-area-inset-bottom));display:f
 .chip.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
 .chip.ko{background:color-mix(in srgb,var(--ko) 14%,transparent);color:var(--ko)}
 .chip.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+details.grp{margin:10px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+details.grp>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;font-weight:700;cursor:pointer;list-style:none}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary::after{content:"›";transition:transform .15s;margin-left:6px}
+details.grp[open]>summary::after{transform:rotate(90deg)}
+details.grp>summary span:first-child{flex:1}
+details.grp>.list{padding:0 8px 8px}
+.vchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.vchips .chip{font-size:11px;padding:2px 7px}
 .chip.ej{background:transparent;border:1px dashed var(--muted);color:var(--muted);font-weight:400}
 .list{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .item{display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-top:1px solid var(--line);background:transparent;text-align:left;width:100%}
@@ -353,7 +362,7 @@ const durSeg = m => m.compases * beatsPerBar(m.compas) * 60 / m.bpm;
 const mmss = s => Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0");
 
 /* ================= estado de la interfaz ================= */
-const S = {user:null, tab:"inicio", stack:[], seg:"ensayos", screen:"portada", guest:null, invList:null, guestAj:null, evDraft:[]};
+const S = {user:null, tab:"inicio", stack:[], seg:"ensayos", screen:"portada", guest:null, invList:null, guestAj:null, evDraft:[], open:{}, mf:{q:"", voz:"", est:""}};
 const me = () => miembro(S.user);
 const isAdmin = () => me()?.rol === "admin";
 function go(view, param){ S.stack.push({view, param}); render(); window.scrollTo(0,0); }
@@ -648,14 +657,31 @@ VIEWS.componentes = () => {
   return `<button class="back" data-a="back">‹ Gestión</button><div class="sec-title"><h1>Componentes</h1><span class="chip num">${activos().length}</span></div>
   ${pe.length ? `<div class="eyebrow">Altas pendientes</div><div class="list">${pe.map(m => `<div class="item"><div class="grow"><div class="t">${esc(m.nombre)}</div><div class="s">${esc(voz(m.voz).nombre)} · usuario ${esc(m.usuario || "")}</div></div><button class="btn ok sm" data-a="aprobar" data-id="${m.id}">Aceptar</button><button class="btn ghost sm" data-a="rechazar" data-id="${m.id}">✕</button></div>`).join("")}</div>` : ""}
   ${DB.voces.map(v => { const ms = activos().filter(m => m.voz===v.id); if (!ms.length) return "";
-    return `<div class="eyebrow">${esc(v.nombre)} · ${ms.length}</div><div class="list">${ms.map(m => `<button class="item" data-a="editMiembro" data-id="${m.id}"><div class="grow"><div class="t">${esc(m.nombre)}${m.rol==="admin" ? ' <span class="chip">Admin</span>' : ""}</div><div class="s num">Asistencia ${pct(pctPersona(m.id))}</div></div><span class="chev">›</span></button>`).join("")}</div>`; }).join("")}`;
+    return `<details class="grp" data-k="c-${v.id}" ${S.open["c-"+v.id] ? "open" : ""}><summary><span>${esc(v.nombre)}</span><span class="chip num">${ms.length}</span></summary><div class="list">${ms.map(m => `<button class="item" data-a="editMiembro" data-id="${m.id}"><div class="grow"><div class="t">${esc(m.nombre)}${m.rol==="admin" ? ' <span class="chip">Admin</span>' : ""}</div><div class="s num">Asistencia ${pct(pctPersona(m.id))}</div></div><span class="chev">›</span></button>`).join("")}</div></details>`; }).join("")}`;
 };
 VIEWS.marchas = () => `<button class="back" data-a="back">‹ Gestión</button>
   <div class="sec-title"><h1>Marchas</h1><button class="btn sm" style="margin-left:auto" data-a="nuevaMarcha">+ Nueva</button></div>
   <div class="card"><h2>Importar en bloque</h2><p class="small muted" style="margin:0">Elige varios archivos MusicXML con el nombre «Título - Voz.musicxml» (por ejemplo «Cristo - Trombón 1.musicxml»). Se crean las marchas que falten y se asigna cada parte a su voz. Un archivo «Trombón» sirve a Trombón 1 y 2.</p>
     <label class="btn gold" for="impFiles">Elegir archivos</label><input id="impFiles" type="file" accept=".musicxml,.xml" multiple hidden data-imp></div>
-  <div class="list">${DB.marchas.map(m => { const n = Object.keys(m.partes).length;
-    return `<button class="item" data-a="goAdmin" data-v="marcha" data-id="${m.id}"><div class="grow"><div class="t">${esc(m.titulo)}</div><div class="s num">${m.bpm} BPM · ${esc(m.compas)} · ${m.compases} compases</div></div><span class="chip ${n===0 ? "ko" : n < DB.voces.length ? "warn" : "ok"} num">${n}/${DB.voces.length} voces</span></button>`; }).join("")}</div>`;
+  <div class="card" style="gap:10px">
+    <div class="field"><label for="mfQ">Buscar canción</label><input id="mfQ" type="search" value="${esc(S.mf.q)}" placeholder="Título…" autocomplete="off" data-mf="q"></div>
+    <div class="grid2">
+      <div class="field"><label for="mfV">Voz</label><select id="mfV" data-mf="voz"><option value="">Todas</option>${DB.voces.map(v => `<option value="${v.id}" ${S.mf.voz===v.id?"selected":""}>${esc(v.nombre)}</option>`).join("")}</select></div>
+      <div class="field"><label for="mfE">Partitura</label><select id="mfE" data-mf="est"><option value="">Todas</option><option value="con" ${S.mf.est==="con"?"selected":""}>Con partitura</option><option value="sin" ${S.mf.est==="sin"?"selected":""}>Sin partitura</option></select></div>
+    </div>
+    <p class="small muted" style="margin:0">Sin elegir voz: «Con» = completas (todas las voces), «Sin» = les falta alguna.</p>
+  </div>
+  <div id="mList">${marchasLista()}</div>`;
+function marchasLista(){
+  const q = S.mf.q.trim().toLowerCase(), vz = S.mf.voz, es = S.mf.est;
+  const ms = DB.marchas.filter(m => {
+    if (q && !m.titulo.toLowerCase().includes(q)) return false;
+    const tiene = vz ? !!m.partes[vz] : DB.voces.every(v => m.partes[v.id]);
+    if (es === "con") return tiene; if (es === "sin") return !tiene; return true; });
+  return `<div class="eyebrow">${ms.length} de ${DB.marchas.length} marchas</div><div class="list">${ms.map(m => { const n = Object.keys(m.partes).length;
+    return `<button class="item" data-a="goAdmin" data-v="marcha" data-id="${m.id}"><div class="grow"><div class="t">${esc(m.titulo)}</div><div class="s num">${m.bpm} BPM · ${esc(m.compas)} · ${m.compases} compases</div>
+      <div class="vchips">${DB.voces.map(v => `<span class="chip ${m.partes[v.id] ? "ok" : "ej"}">${esc(v.nombre)}</span>`).join("")}</div></div><span class="chip ${n===0 ? "ko" : n < DB.voces.length ? "warn" : "ok"} num">${n}/${DB.voces.length}</span></button>`; }).join("") || '<div class="empty">Ninguna marcha coincide.</div>'}</div>`;
+}
 VIEWS.marcha = id => {
   const m = marcha(id); if (!m) return "";
   return `<button class="back" data-a="back">‹ Marchas</button>
@@ -915,6 +941,10 @@ async function importar(list){
     <button class="btn block" data-a="closeSheet">Cerrar</button>`);
   render();
 }
+document.addEventListener("toggle", e => { const d = e.target; if (d.matches && d.matches("details.grp")) S.open[d.dataset.k] = d.open; }, true);
+function mfUpd(e){ const el = e.target.closest && e.target.closest("[data-mf]"); if (!el) return; S.mf[el.dataset.mf] = el.value; const l = $("#mList"); if (l) l.innerHTML = marchasLista(); }
+document.addEventListener("input", mfUpd);
+document.addEventListener("change", mfUpd);
 document.addEventListener("change", async e => {
   const t = e.target;
   if (t.dataset.ch === "evAdd" && t.value){ S.evDraft.push(t.value); t.value = ""; drawEvRep(); return; }
