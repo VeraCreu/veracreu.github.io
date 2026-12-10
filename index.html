@@ -444,7 +444,7 @@ ANON.registro = () => `<button class="back" data-a="screen" data-v="portada">‹
   <form class="card" data-f="registro">
     <div class="field"><label for="rUser">Usuario</label><input id="rUser" name="usuario" required minlength="3" maxlength="20" pattern="[A-Za-z0-9._\\-]+" title="Solo letras, números, punto, guion o guion bajo, sin espacios" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
     <div class="field"><label for="rPass">Contraseña</label><input id="rPass" name="pass" type="password" minlength="6" required autocomplete="new-password"></div>
-    <div class="field"><label for="rNombre">Nombre</label><input id="rNombre" name="nombre" required autocomplete="name"></div>
+    <div class="field"><label for="rNombre">Nombre y apellidos</label><input id="rNombre" name="nombre" required autocomplete="name" placeholder="Nombre y apellidos"></div>
     <div class="field"><label for="rMail">Correo electrónico</label><input id="rMail" name="correo" type="email" required autocomplete="email" autocapitalize="none" spellcheck="false"></div>
     <div class="field"><label for="rVoz">Instrumento o voz</label><select id="rVoz" name="voz">${DB.voces.map(v => `<option value="${v.id}">${esc(v.nombre)}</option>`).join("")}</select></div>
     <p class="err" id="formErr" role="alert" hidden></p>
@@ -794,7 +794,7 @@ const FORMS = {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)) return formErr("Escribe un correo electrónico válido.");
     if (!USER_RE.test(usuario)) return formErr("El usuario necesita de 3 a 20 letras o números, sin espacios ni acentos.");
     if (pass.length < 6) return formErr("La contraseña necesita al menos 6 caracteres.");
-    if (!nombre) return formErr("Escribe tu nombre.");
+    if (nombre.split(/\s+/).filter(Boolean).length < 2) return formErr("Escribe tu nombre y apellidos, para que sepamos quién eres.");
     busy(el, true);
     try {
       const {data, error} = await sb.auth.signUp({email: toEmail(usuario), password: pass, options:{data:{nombre, voz:f.get("voz"), correo}}});
